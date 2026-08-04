@@ -215,15 +215,12 @@
   servicesStage.addEventListener("pointermove", (event) => {
     if (!servicePointerActive) return;
     servicePointerDelta = event.clientX - servicePointerStart;
-    const visualDrag = Math.max(-90, Math.min(90, servicePointerDelta * 0.22));
-    servicesList.style.setProperty("--drag-x", `${visualDrag}px`);
   });
 
   function finishServiceDrag() {
     if (!servicePointerActive) return;
     servicePointerActive = false;
     servicesList.classList.remove("isDragging");
-    servicesList.style.removeProperty("--drag-x");
 
     if (Math.abs(servicePointerDelta) >= 46) {
       serviceSuppressClick = true;

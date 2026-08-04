@@ -455,14 +455,11 @@ textarea:focus-visible {
   width: 100%;
   height: 100%;
   cursor: grab;
-  transform: translateX(var(--drag-x, 0));
   transform-style: preserve-3d;
-  transition: transform 450ms var(--ease-premium);
 }
 
 .servicesRail.isDragging {
   cursor: grabbing;
-  transition: none;
 }
 
 .serviceItem {
