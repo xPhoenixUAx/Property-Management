@@ -79,7 +79,7 @@
   setText("[data-services-copy]", config.servicesIntro.body);
   $("[data-services-link] span").textContent = config.servicesIntro.linkLabel;
   const servicesList = $("[data-services-list]");
-  config.services.forEach((service) => {
+  config.services.forEach((service, index) => {
     const article = document.createElement("article");
     const link = document.createElement("a");
     const text = document.createElement("div");
@@ -91,6 +91,9 @@
 
     article.className = "serviceItem";
     article.id = service.id;
+    article.dataset.serviceIndex = String(index);
+    article.setAttribute("role", "group");
+    article.setAttribute("aria-roledescription", "slide");
     link.href = "#contact";
     link.setAttribute("aria-label", `Request information about ${service.title}`);
     text.className = "serviceText";
@@ -113,6 +116,136 @@
     article.append(link);
     servicesList.append(article);
   });
+
+  const servicesStage = $("[data-services-stage]");
+  const serviceItems = $$(".serviceItem", servicesList);
+  const servicesCurrent = $("[data-services-current]");
+  const servicesTotal = $("[data-services-total]");
+  let activeService = 0;
+  let servicePointerStart = 0;
+  let servicePointerDelta = 0;
+  let servicePointerActive = false;
+  let serviceSuppressClick = false;
+
+  function getServiceOffset(index) {
+    const total = serviceItems.length;
+    let offset = (index - activeService + total) % total;
+    if (offset > total / 2) offset -= total;
+    return offset;
+  }
+
+  function renderServices(nextIndex, focusStage = false) {
+    const total = serviceItems.length;
+    activeService = (nextIndex + total) % total;
+
+    serviceItems.forEach((item, index) => {
+      const offset = getServiceOffset(index);
+      const absoluteOffset = Math.abs(offset);
+      const link = $("a", item);
+      const isActive = index === activeService;
+
+      item.style.setProperty("--offset", String(offset));
+      item.style.setProperty("--abs-offset", String(absoluteOffset));
+      item.classList.toggle("isActive", isActive);
+      item.setAttribute(
+        "aria-label",
+        `${index + 1} of ${total}: ${config.services[index].title}`,
+      );
+      link.tabIndex = isActive ? 0 : -1;
+      if (isActive) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+
+    servicesCurrent.textContent = String(activeService + 1).padStart(2, "0");
+    servicesTotal.textContent = String(total).padStart(2, "0");
+    servicesStage.setAttribute(
+      "aria-label",
+      `Property management services. ${config.services[activeService].title} is selected.`,
+    );
+
+    if (focusStage) servicesStage.focus({ preventScroll: true });
+  }
+
+  serviceItems.forEach((item, index) => {
+    $("a", item).addEventListener("click", (event) => {
+      if (serviceSuppressClick) {
+        event.preventDefault();
+        serviceSuppressClick = false;
+        return;
+      }
+      if (index !== activeService) {
+        event.preventDefault();
+        renderServices(index, true);
+      }
+    });
+  });
+
+  $("[data-services-previous]").addEventListener("click", () => {
+    renderServices(activeService - 1);
+  });
+  $("[data-services-next]").addEventListener("click", () => {
+    renderServices(activeService + 1);
+  });
+
+  servicesStage.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      renderServices(activeService - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      renderServices(activeService + 1);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      renderServices(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      renderServices(serviceItems.length - 1);
+    }
+  });
+
+  servicesStage.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    servicePointerActive = true;
+    servicePointerStart = event.clientX;
+    servicePointerDelta = 0;
+    servicesStage.setPointerCapture(event.pointerId);
+    servicesList.classList.add("isDragging");
+  });
+
+  servicesStage.addEventListener("pointermove", (event) => {
+    if (!servicePointerActive) return;
+    servicePointerDelta = event.clientX - servicePointerStart;
+    const visualDrag = Math.max(-90, Math.min(90, servicePointerDelta * 0.22));
+    servicesList.style.setProperty("--drag-x", `${visualDrag}px`);
+  });
+
+  function finishServiceDrag() {
+    if (!servicePointerActive) return;
+    servicePointerActive = false;
+    servicesList.classList.remove("isDragging");
+    servicesList.style.removeProperty("--drag-x");
+
+    if (Math.abs(servicePointerDelta) >= 46) {
+      serviceSuppressClick = true;
+      window.setTimeout(() => {
+        serviceSuppressClick = false;
+      }, 0);
+      renderServices(activeService + (servicePointerDelta < 0 ? 1 : -1));
+    }
+    servicePointerDelta = 0;
+  }
+
+  servicesStage.addEventListener("pointerup", finishServiceDrag);
+  servicesStage.addEventListener("pointercancel", finishServiceDrag);
+
+  function syncServiceWithHash() {
+    const hash = window.location.hash.slice(1);
+    const index = config.services.findIndex((service) => service.id === hash);
+    if (index >= 0) renderServices(index);
+  }
+
+  window.addEventListener("hashchange", syncServiceWithHash);
+  renderServices(0);
 
   setText("[data-trust-eyebrow]", config.trust.eyebrow);
   setText("[data-trust-heading]", config.trust.heading);

@@ -87,7 +87,31 @@
             <span aria-hidden="true">↗</span>
           </a>
         </div>
-        <div class="servicesRail" id="service-list" data-services-list></div>
+        <div class="servicesShowcase">
+          <div
+            class="servicesStage"
+            id="service-list"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Property management services"
+            tabindex="0"
+            data-services-stage
+          >
+            <div class="servicesRail" data-services-list></div>
+          </div>
+          <div class="servicesControls">
+            <p class="servicesCounter" aria-live="polite">
+              <span data-services-current>01</span>
+              <span aria-hidden="true">—</span>
+              <span data-services-total>05</span>
+            </p>
+            <p class="servicesHint">Drag to explore</p>
+            <div class="servicesButtons">
+              <button type="button" aria-label="Previous service" data-services-previous>←</button>
+              <button type="button" aria-label="Next service" data-services-next>→</button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="trustSection" id="owners" aria-labelledby="trust-title">
