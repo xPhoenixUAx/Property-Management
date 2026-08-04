@@ -1,1 +1,3 @@
-Require all denied
+<Files "mail.php">
+    Require all denied
+</Files>

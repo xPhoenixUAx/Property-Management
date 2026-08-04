@@ -17,7 +17,7 @@ The `log` transport writes local test submissions to the system temporary direct
 
 ## Configuration
 
-- Edit `assets/js/site-config.js` for the company name, public email, address, navigation, page copy, links, prices, form labels and repeated content.
+- Edit `config/site-config.js` for the company name, public email, address, navigation, page copy, links, prices, form labels and repeated content.
 - Edit `config/mail.php` for the recipient address, sender address, email subject and server-side form messages.
 
 Keep the public corporate email in both files identical. Replace the placeholder addresses before launch.
