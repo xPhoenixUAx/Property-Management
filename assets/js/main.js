@@ -1,0 +1,310 @@
+(function () {
+  "use strict";
+
+  const config = window.SITE_CONFIG;
+  if (!config) {
+    throw new Error("SITE_CONFIG is not available.");
+  }
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+  function setText(selector, value) {
+    $$(selector).forEach((element) => {
+      element.textContent = value;
+    });
+  }
+
+  function setLink(element, link) {
+    element.href = link.href;
+    element.textContent = link.label;
+  }
+
+  function appendLinks(container, links) {
+    links.forEach((link) => {
+      const anchor = document.createElement("a");
+      setLink(anchor, link);
+      container.append(anchor);
+    });
+  }
+
+  document.title = `${config.brand.primary} | Property Management That Works Quietly`;
+  const description = $('meta[name="description"]');
+  if (description) description.content = config.siteDescription;
+
+  setText("[data-brand-name]", config.brand.primary);
+  setText("[data-brand-descriptor]", config.brand.descriptor);
+
+  const desktopNav = $("[data-primary-nav]");
+  const mobileNav = $("[data-mobile-nav]");
+  appendLinks(desktopNav, config.navigation);
+  appendLinks(mobileNav, config.navigation);
+  const mobileQuoteLink = document.createElement("a");
+  mobileQuoteLink.href = "#contact";
+  mobileQuoteLink.textContent = "Request a Quote";
+  mobileNav.append(mobileQuoteLink);
+
+  setText("[data-hero-eyebrow]", config.hero.eyebrow);
+  const heroHeadline = $("[data-hero-headline]");
+  config.hero.headline.forEach((line, index) => {
+    const mask = document.createElement("span");
+    const text = document.createElement("span");
+    mask.className = "headlineMask";
+    text.textContent = line;
+    text.style.animationDelay = `${140 + index * 85}ms`;
+    mask.append(text);
+    heroHeadline.append(mask);
+  });
+  setText("[data-hero-copy]", config.hero.supportingCopy);
+  const heroCta = $("[data-hero-cta]");
+  heroCta.href = config.hero.ctaHref;
+  $("span", heroCta).textContent = config.hero.ctaLabel;
+  const heroImage = $("[data-hero-image]");
+  heroImage.src = config.hero.image;
+  heroImage.alt = config.hero.imageAlt;
+  const heroStats = $("[data-hero-stats]");
+  config.hero.statistics.forEach((stat) => {
+    const item = document.createElement("div");
+    const value = document.createElement("strong");
+    const label = document.createElement("span");
+    item.className = "heroStat";
+    value.textContent = stat.value;
+    label.textContent = stat.label;
+    item.append(value, label);
+    heroStats.append(item);
+  });
+
+  setText("[data-services-eyebrow]", config.servicesIntro.eyebrow);
+  setText("[data-services-heading]", config.servicesIntro.heading);
+  setText("[data-services-copy]", config.servicesIntro.body);
+  $("[data-services-link] span").textContent = config.servicesIntro.linkLabel;
+  const servicesList = $("[data-services-list]");
+  config.services.forEach((service) => {
+    const article = document.createElement("article");
+    const link = document.createElement("a");
+    const text = document.createElement("div");
+    const number = document.createElement("span");
+    const heading = document.createElement("h3");
+    const arrow = document.createElement("span");
+    const imageWrap = document.createElement("div");
+    const image = document.createElement("img");
+
+    article.className = "serviceItem";
+    article.id = service.id;
+    link.href = "#contact";
+    link.setAttribute("aria-label", `Request information about ${service.title}`);
+    text.className = "serviceText";
+    number.className = "serviceNumber";
+    number.textContent = service.number;
+    heading.textContent = service.title;
+    arrow.className = "serviceArrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "→";
+    imageWrap.className = "serviceImage";
+    image.src = service.image;
+    image.alt = service.imageAlt;
+    image.width = 640;
+    image.height = 960;
+    image.loading = "lazy";
+
+    text.append(number, heading, arrow);
+    imageWrap.append(image);
+    link.append(text, imageWrap);
+    article.append(link);
+    servicesList.append(article);
+  });
+
+  setText("[data-trust-eyebrow]", config.trust.eyebrow);
+  setText("[data-trust-heading]", config.trust.heading);
+  setText("[data-trust-copy]", config.trust.body);
+  setText("[data-trust-signature]", config.trust.signature);
+  const trustFactors = $("[data-trust-factors]");
+  config.trust.factors.forEach((factor) => {
+    const item = document.createElement("li");
+    const number = document.createElement("span");
+    const title = document.createElement("strong");
+    number.textContent = factor.number;
+    title.textContent = factor.title;
+    item.append(number, title);
+    trustFactors.append(item);
+  });
+
+  setText("[data-performance-eyebrow]", config.performance.eyebrow);
+  setText("[data-performance-heading]", config.performance.heading);
+  setText("[data-performance-copy]", config.performance.body);
+  const performanceImage = $("[data-performance-image]");
+  performanceImage.src = config.performance.image;
+  performanceImage.alt = config.performance.imageAlt;
+  const metrics = $("[data-performance-metrics]");
+  config.performance.metrics.forEach((metric) => {
+    const item = document.createElement("div");
+    const label = document.createElement("dt");
+    const value = document.createElement("dd");
+    label.textContent = metric.label;
+    value.textContent = metric.value;
+    item.append(label, value);
+    metrics.append(item);
+  });
+
+  setText("[data-pricing-eyebrow]", config.pricing.eyebrow);
+  setText("[data-pricing-heading]", config.pricing.heading);
+  setText("[data-pricing-copy]", config.pricing.body);
+  setText("[data-pricing-note]", config.pricing.note);
+  const pricingCta = $("[data-pricing-cta]");
+  pricingCta.href = config.pricing.ctaHref;
+  $("span", pricingCta).textContent = config.pricing.ctaLabel;
+  const pricingList = $("[data-pricing-list]");
+  config.pricing.plans.forEach((plan) => {
+    const row = document.createElement("article");
+    row.className = "pricingRow";
+
+    const number = document.createElement("span");
+    number.className = "pricingNumber";
+    number.textContent = plan.number;
+
+    const name = document.createElement("div");
+    name.className = "pricingName";
+    const heading = document.createElement("h3");
+    const descriptionText = document.createElement("p");
+    heading.textContent = plan.name;
+    descriptionText.textContent = plan.description;
+    name.append(heading, descriptionText);
+
+    const price = document.createElement("div");
+    price.className = "pricingValue";
+    const value = document.createElement("strong");
+    const cadence = document.createElement("span");
+    value.textContent = plan.price;
+    cadence.textContent = plan.cadence;
+    price.append(value, cadence);
+
+    row.append(number, name, price);
+    pricingList.append(row);
+  });
+
+  let activeTestimonial = 0;
+  const testimonialContent = $(".testimonialContent");
+  const testimonialPortrait = $(".testimonialPortrait");
+
+  function renderTestimonial() {
+    const testimonial = config.testimonials[activeTestimonial];
+    setText("[data-testimonial-current]", String(activeTestimonial + 1).padStart(2, "0"));
+    setText("[data-testimonial-total]", String(config.testimonials.length).padStart(2, "0"));
+    setText("[data-testimonial-quote]", testimonial.quote);
+    setText("[data-testimonial-name]", testimonial.name);
+    setText("[data-testimonial-role]", testimonial.role);
+    const image = $("[data-testimonial-image]");
+    image.src = testimonial.image;
+    image.alt = testimonial.imageAlt;
+
+    [testimonialContent, testimonialPortrait].forEach((element) => {
+      element.style.animation = "none";
+      void element.offsetWidth;
+      element.style.animation = "";
+    });
+  }
+
+  $("[data-testimonial-previous]").addEventListener("click", () => {
+    activeTestimonial =
+      (activeTestimonial - 1 + config.testimonials.length) % config.testimonials.length;
+    renderTestimonial();
+  });
+  $("[data-testimonial-next]").addEventListener("click", () => {
+    activeTestimonial = (activeTestimonial + 1) % config.testimonials.length;
+    renderTestimonial();
+  });
+  renderTestimonial();
+
+  setText("[data-collaboration-eyebrow]", config.advertiseAndCollaborate.eyebrow);
+  setText("[data-collaboration-title]", config.advertiseAndCollaborate.title);
+  setText("[data-collaboration-copy]", config.advertiseAndCollaborate.body);
+
+  $$("[data-email-link]").forEach((link) => {
+    link.href = `mailto:${config.corporateEmail}`;
+    link.textContent = config.corporateEmail;
+  });
+
+  const inquirySelect = $("[data-inquiry-types]");
+  config.forms.inquiryTypes.forEach((label) => {
+    const option = document.createElement("option");
+    option.value = label;
+    option.textContent = label;
+    inquirySelect.append(option);
+  });
+  const propertySelect = $("[data-property-types]");
+  config.forms.propertyTypes.forEach((label) => {
+    const option = document.createElement("option");
+    option.value = label;
+    option.textContent = label;
+    propertySelect.append(option);
+  });
+
+  const form = $("[data-quote-form]");
+  const submitButton = $('button[type="submit"]', form);
+  const submitLabel = $("[data-submit-label]");
+  const errorMessage = $("[data-form-error]");
+  const successPanel = $("[data-form-success]");
+  $("p", successPanel).textContent = config.forms.successMessage;
+  form.action = config.forms.endpoint;
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+
+    submitButton.disabled = true;
+    submitLabel.textContent = config.forms.sendingLabel;
+    errorMessage.hidden = true;
+
+    try {
+      const response = await fetch(config.forms.endpoint, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: new FormData(form),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || result?.success !== true) {
+        throw new Error(result?.message || config.forms.errorMessage);
+      }
+
+      form.reset();
+      form.hidden = true;
+      successPanel.hidden = false;
+      successPanel.focus({ preventScroll: true });
+    } catch (error) {
+      errorMessage.textContent = error.message || config.forms.errorMessage;
+      errorMessage.hidden = false;
+    } finally {
+      submitButton.disabled = false;
+      submitLabel.textContent = config.forms.submitLabel;
+    }
+  });
+
+  $("[data-form-reset]").addEventListener("click", () => {
+    successPanel.hidden = true;
+    form.hidden = false;
+    $("#contact-name").focus();
+  });
+
+  setText("[data-final-eyebrow]", config.finalCta.eyebrow);
+  setText("[data-final-heading]", config.finalCta.heading);
+  setText("[data-final-copy]", config.finalCta.body);
+  const finalImage = $("[data-final-image]");
+  finalImage.src = config.finalCta.image;
+  finalImage.alt = config.finalCta.imageAlt;
+  const finalCta = $("[data-final-cta]");
+  finalCta.href = config.finalCta.ctaHref;
+  $("span", finalCta).textContent = config.finalCta.ctaLabel;
+
+  setText("[data-footer-summary]", config.footer.summary);
+  setText("[data-footer-copyright]", config.footer.copyright);
+  setText("[data-address-line-one]", config.address.line1);
+  setText("[data-address-line-two]", config.address.line2);
+  appendLinks($("[data-footer-services]"), config.footer.serviceLinks);
+  appendLinks($("[data-footer-company]"), config.footer.companyLinks);
+
+  $$(".mobileNav a").forEach((link) => {
+    link.addEventListener("click", () => {
+      $(".mobileNav").removeAttribute("open");
+    });
+  });
+})();
