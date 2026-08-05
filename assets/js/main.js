@@ -39,10 +39,42 @@
   const mobileNav = $("[data-mobile-nav]");
   appendLinks(desktopNav, config.navigation);
   appendLinks(mobileNav, config.navigation);
-  const mobileQuoteLink = document.createElement("a");
-  mobileQuoteLink.href = "#contact";
-  mobileQuoteLink.textContent = "Request a Quote";
-  mobileNav.append(mobileQuoteLink);
+
+  function buildHeaderMenu() {
+    const details = $(".mobileNav");
+    const nav = $("[data-mobile-nav]", details);
+    const links = [
+      ...config.navigation.slice(0, 3),
+      { label: "About", href: "#owners" },
+      config.navigation.at(-1),
+    ];
+    const linkList = document.createElement("div");
+    linkList.className = "headerMenuLinks";
+    links.forEach((link, index) => {
+      const anchor = document.createElement("a");
+      anchor.href = link.href;
+      anchor.innerHTML = `<span>${String(index + 1).padStart(2, "0")}</span><strong>${link.label}</strong><i aria-hidden="true">→</i>`;
+      linkList.append(anchor);
+    });
+    nav.className = "headerMenuPanel";
+    nav.replaceChildren();
+    nav.innerHTML = `<a class="headerMenuBrand" href="#top"><strong>${config.brand.primary}</strong><small>${config.brand.descriptor}</small></a>`;
+    nav.append(linkList);
+    const visual = document.createElement("figure");
+    visual.className = "headerMenuVisual";
+    visual.innerHTML = `<img src="assets/images/service-residential-overview.webp" alt="Warmly illuminated entrance of a contemporary residential property" width="1024" height="1536">`;
+    nav.append(visual);
+    const meta = document.createElement("div");
+    meta.className = "headerMenuMeta";
+    meta.innerHTML = `<a href="mailto:${config.corporateEmail}"><span data-lucide="mail" aria-hidden="true"></span>${config.corporateEmail}</a><a href="tel:${config.corporatePhone.replace(/[^+\d]/g, "")}"><span data-lucide="phone" aria-hidden="true"></span>${config.corporatePhone}</a><a class="headerMenuQuote" href="#contact">Request a Quote <span aria-hidden="true">→</span></a>`;
+    nav.append(meta);
+    details.addEventListener("toggle", () => {
+      document.body.classList.toggle("headerMenuOpen", details.open);
+      $("summary", details).setAttribute("aria-label", details.open ? "Close navigation" : "Open navigation");
+    });
+  }
+
+  buildHeaderMenu();
 
   setText("[data-hero-eyebrow]", config.hero.eyebrow);
   const heroHeadline = $("[data-hero-headline]");
@@ -83,7 +115,6 @@
     const article = document.createElement("article");
     const link = document.createElement("a");
     const text = document.createElement("div");
-    const number = document.createElement("span");
     const heading = document.createElement("h3");
     const arrow = document.createElement("span");
     const imageWrap = document.createElement("div");
@@ -94,13 +125,12 @@
     article.dataset.serviceIndex = String(index);
     article.setAttribute("role", "group");
     article.setAttribute("aria-roledescription", "slide");
-    link.href = "#contact";
-    link.setAttribute("aria-label", `Request information about ${service.title}`);
+    link.href = service.href;
+    link.setAttribute("aria-label", `Learn more about ${service.title}`);
     text.className = "serviceText";
-    number.className = "serviceNumber";
-    number.textContent = service.number;
     heading.textContent = service.title;
     arrow.className = "serviceArrow";
+    arrow.dataset.lucide = "arrow-right";
     arrow.setAttribute("aria-hidden", "true");
     arrow.textContent = "→";
     imageWrap.className = "serviceImage";
@@ -110,7 +140,7 @@
     image.height = 960;
     image.loading = "lazy";
 
-    text.append(number, heading, arrow);
+    text.append(heading, arrow);
     imageWrap.append(image);
     link.append(text, imageWrap);
     article.append(link);
@@ -119,12 +149,11 @@
 
   const servicesStage = $("[data-services-stage]");
   const serviceItems = $$(".serviceItem", servicesList);
-  const servicesCurrent = $("[data-services-current]");
-  const servicesTotal = $("[data-services-total]");
   let activeService = 0;
   let servicePointerStart = 0;
   let servicePointerDelta = 0;
   let servicePointerActive = false;
+  let servicePointerCaptured = false;
   let serviceSuppressClick = false;
 
   function getServiceOffset(index) {
@@ -156,8 +185,6 @@
       else link.removeAttribute("aria-current");
     });
 
-    servicesCurrent.textContent = String(activeService + 1).padStart(2, "0");
-    servicesTotal.textContent = String(total).padStart(2, "0");
     servicesStage.setAttribute(
       "aria-label",
       `Property management services. ${config.services[activeService].title} is selected.`,
@@ -166,18 +193,38 @@
     if (focusStage) servicesStage.focus({ preventScroll: true });
   }
 
-  serviceItems.forEach((item, index) => {
-    $("a", item).addEventListener("click", (event) => {
-      if (serviceSuppressClick) {
-        event.preventDefault();
-        serviceSuppressClick = false;
-        return;
-      }
-      if (index !== activeService) {
-        event.preventDefault();
-        renderServices(index, true);
-      }
-    });
+  servicesStage.addEventListener("click", (event) => {
+    if (serviceSuppressClick) {
+      event.preventDefault();
+      serviceSuppressClick = false;
+      return;
+    }
+
+    const clickedItem = serviceItems
+      .map((item, index) => {
+        const bounds = item.getBoundingClientRect();
+        const containsPointer =
+          event.clientX >= bounds.left &&
+          event.clientX <= bounds.right &&
+          event.clientY >= bounds.top &&
+          event.clientY <= bounds.bottom;
+
+        return {
+          index,
+          containsPointer,
+          distanceFromCenter: Math.hypot(
+            event.clientX - (bounds.left + bounds.width / 2),
+            event.clientY - (bounds.top + bounds.height / 2),
+          ),
+        };
+      })
+      .filter(({ containsPointer }) => containsPointer)
+      .sort((first, second) => first.distanceFromCenter - second.distanceFromCenter)[0];
+
+    if (clickedItem && clickedItem.index !== activeService) {
+      event.preventDefault();
+      renderServices(clickedItem.index, true);
+    }
   });
 
   $("[data-services-previous]").addEventListener("click", () => {
@@ -206,20 +253,26 @@
   servicesStage.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     servicePointerActive = true;
+    servicePointerCaptured = false;
     servicePointerStart = event.clientX;
     servicePointerDelta = 0;
-    servicesStage.setPointerCapture(event.pointerId);
-    servicesList.classList.add("isDragging");
   });
 
   servicesStage.addEventListener("pointermove", (event) => {
     if (!servicePointerActive) return;
     servicePointerDelta = event.clientX - servicePointerStart;
+
+    if (!servicePointerCaptured && Math.abs(servicePointerDelta) >= 6) {
+      servicesStage.setPointerCapture(event.pointerId);
+      servicePointerCaptured = true;
+      servicesList.classList.add("isDragging");
+    }
   });
 
   function finishServiceDrag() {
     if (!servicePointerActive) return;
     servicePointerActive = false;
+    servicePointerCaptured = false;
     servicesList.classList.remove("isDragging");
 
     if (Math.abs(servicePointerDelta) >= 46) {
@@ -437,4 +490,6 @@
       $(".mobileNav").removeAttribute("open");
     });
   });
+
+  if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
 })();

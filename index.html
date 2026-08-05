@@ -22,6 +22,7 @@
     <link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/images/hero-property.webp" as="image" type="image/webp">
     <link rel="stylesheet" href="assets/css/styles.css">
+    <script src="https://unpkg.com/lucide@1.28.0/dist/umd/lucide.min.js" crossorigin="anonymous" defer></script>
     <script src="config/site-config.js" defer></script>
     <script src="assets/js/main.js" defer></script>
   </head>
@@ -58,7 +59,7 @@
           <p class="heroBody" data-hero-copy></p>
           <a class="primaryCta" href="#contact" data-hero-cta>
             <span>Get Started</span>
-            <span aria-hidden="true">↗</span>
+            <span data-lucide="arrow-up-right" aria-hidden="true">↗</span>
           </a>
         </div>
 
@@ -84,7 +85,7 @@
           <p data-services-copy></p>
           <a href="#service-list" data-services-link>
             <span>View All Services</span>
-            <span aria-hidden="true">↗</span>
+            <span data-lucide="arrow-up-right" aria-hidden="true">↗</span>
           </a>
         </div>
         <div class="servicesShowcase">
@@ -100,15 +101,10 @@
             <div class="servicesRail" data-services-list></div>
           </div>
           <div class="servicesControls">
-            <p class="servicesCounter" aria-live="polite">
-              <span data-services-current>01</span>
-              <span aria-hidden="true">—</span>
-              <span data-services-total>05</span>
-            </p>
             <p class="servicesHint">Drag to explore</p>
             <div class="servicesButtons">
-              <button type="button" aria-label="Previous service" data-services-previous>←</button>
-              <button type="button" aria-label="Next service" data-services-next>→</button>
+              <button type="button" aria-label="Previous service" data-services-previous><span data-lucide="arrow-left" aria-hidden="true">←</span></button>
+              <button type="button" aria-label="Next service" data-services-next><span data-lucide="arrow-right" aria-hidden="true">→</span></button>
             </div>
           </div>
         </div>
@@ -154,7 +150,7 @@
           <p data-pricing-copy></p>
           <a href="#contact" data-pricing-cta>
             <span></span>
-            <span aria-hidden="true">↗</span>
+            <span data-lucide="arrow-up-right" aria-hidden="true">↗</span>
           </a>
         </div>
         <div class="pricingLedger">
@@ -188,8 +184,8 @@
           >
         </div>
         <div class="testimonialControls">
-          <button type="button" aria-label="Previous testimonial" data-testimonial-previous>←</button>
-          <button type="button" aria-label="Next testimonial" data-testimonial-next>→</button>
+          <button type="button" aria-label="Previous testimonial" data-testimonial-previous><span data-lucide="arrow-left" aria-hidden="true">←</span></button>
+          <button type="button" aria-label="Next testimonial" data-testimonial-next><span data-lucide="arrow-right" aria-hidden="true">→</span></button>
         </div>
       </section>
 
@@ -251,7 +247,7 @@
             <div class="formSubmitRow">
               <button class="formSubmit" type="submit">
                 <span data-submit-label>Send My Request</span>
-                <span aria-hidden="true">↗</span>
+                <span data-lucide="arrow-up-right" aria-hidden="true">↗</span>
               </button>
               <p>Typical response time: one business day.</p>
             </div>
@@ -283,7 +279,7 @@
           <p data-final-copy></p>
           <a href="#contact" data-final-cta>
             <span></span>
-            <span aria-hidden="true">↗</span>
+            <span data-lucide="arrow-up-right" aria-hidden="true">↗</span>
           </a>
         </div>
       </section>
