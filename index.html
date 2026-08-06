@@ -17,14 +17,16 @@
     <meta property="og:image" content="assets/images/og.webp">
     <meta name="twitter:card" content="summary_large_image">
     <title>Alder & Stone | Property Management That Works Quietly</title>
-    <link rel="icon" href="assets/images/og.webp" type="image/webp">
+    <link rel="icon" href="assets/images/brand-mark.webp" type="image/webp">
     <link rel="preload" href="assets/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/images/hero-property.webp" as="image" type="image/webp">
     <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="assets/css/cookie-consent.css">
     <script src="https://unpkg.com/lucide@1.28.0/dist/umd/lucide.min.js" crossorigin="anonymous" defer></script>
     <script src="config/site-config.js" defer></script>
     <script src="assets/js/main.js" defer></script>
+    <script src="assets/js/cookie-consent.js" defer></script>
   </head>
   <body>
     <noscript>
@@ -33,8 +35,11 @@
 
     <header class="siteHeader">
       <a class="brand" href="#top" aria-label="Alder & Stone home">
-        <span class="brandName" data-brand-name>Alder & Stone</span>
-        <span class="brandDescriptor" data-brand-descriptor>Property Management</span>
+        <img class="brandMark" data-brand-mark src="assets/images/brand-mark.webp" alt="" width="192" height="256">
+        <span class="brandText">
+          <span class="brandName" data-brand-name>Alder & Stone</span>
+          <span class="brandDescriptor" data-brand-descriptor>Property Management</span>
+        </span>
       </a>
 
       <div class="desktopNavWrap">
@@ -110,6 +115,44 @@
         </div>
       </section>
 
+      <section class="aboutSection" id="about" aria-labelledby="about-title">
+        <header class="aboutHeader">
+          <p class="eyebrow" data-about-eyebrow></p>
+          <h2 id="about-title" data-about-heading></h2>
+        </header>
+
+        <div class="aboutComposition">
+          <div class="aboutVisual">
+            <figure class="aboutPrimaryImage">
+              <img
+                data-about-primary-image
+                src="assets/images/about-exterior.webp"
+                alt="Refined contemporary residential property with warm stone facade and carefully maintained entrance landscaping"
+                width="1024"
+                height="1536"
+                loading="lazy"
+              >
+            </figure>
+            <figure class="aboutSecondaryImage">
+              <img
+                data-about-secondary-image
+                src="assets/images/about-operations.webp"
+                alt="Property management professional reviewing an inspection checklist in a contemporary residential lobby"
+                width="1536"
+                height="1024"
+                loading="lazy"
+              >
+            </figure>
+          </div>
+
+          <div class="aboutStory">
+            <p class="aboutLead" data-about-lead></p>
+            <div class="aboutBody" data-about-body></div>
+            <dl class="aboutPrinciples" data-about-principles></dl>
+          </div>
+        </div>
+      </section>
+
       <section class="trustSection" id="owners" aria-labelledby="trust-title">
         <div class="trustStatement">
           <p class="eyebrow" data-trust-eyebrow></p>
@@ -160,17 +203,19 @@
       </section>
 
       <section class="testimonialSection" aria-labelledby="testimonial-title">
-        <div class="testimonialIndex" aria-hidden="true">
-          <span data-testimonial-current>01</span>
-          <span data-testimonial-total>03</span>
-        </div>
         <div class="testimonialQuoteMark" aria-hidden="true">“</div>
-        <div class="testimonialContent" aria-live="polite">
+        <div class="testimonialContent" aria-live="off" aria-atomic="true">
           <p class="eyebrow">Owner Perspective</p>
           <blockquote id="testimonial-title" data-testimonial-quote></blockquote>
-          <div class="testimonialAuthor">
-            <strong data-testimonial-name></strong>
-            <span data-testimonial-role></span>
+          <div class="testimonialFooter">
+            <div class="testimonialAuthor">
+              <strong data-testimonial-name></strong>
+              <span data-testimonial-role></span>
+            </div>
+            <div class="testimonialControls">
+              <button type="button" aria-label="Previous testimonial" data-testimonial-previous><span data-lucide="arrow-left" aria-hidden="true">←</span></button>
+              <button type="button" aria-label="Next testimonial" data-testimonial-next><span data-lucide="arrow-right" aria-hidden="true">→</span></button>
+            </div>
           </div>
         </div>
         <div class="testimonialPortrait">
@@ -178,14 +223,10 @@
             data-testimonial-image
             src="assets/images/testimonial-james.webp"
             alt="Portrait of James Anderson, residential portfolio owner"
-            width="533"
+            width="450"
             height="800"
             loading="lazy"
           >
-        </div>
-        <div class="testimonialControls">
-          <button type="button" aria-label="Previous testimonial" data-testimonial-previous><span data-lucide="arrow-left" aria-hidden="true">←</span></button>
-          <button type="button" aria-label="Next testimonial" data-testimonial-next><span data-lucide="arrow-right" aria-hidden="true">→</span></button>
         </div>
       </section>
 
@@ -262,6 +303,20 @@
         </div>
       </section>
 
+      <section class="faqSection" id="faq" aria-labelledby="faq-title">
+        <div class="faqIntro">
+          <p class="eyebrow" data-faq-eyebrow></p>
+          <h2 id="faq-title" data-faq-heading></h2>
+          <p class="faqIntroCopy" data-faq-intro></p>
+          <a class="faqIntroLink" href="#contact" data-faq-cta>
+            <span></span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <div class="faqList" data-faq-list></div>
+      </section>
+
       <section class="finalCtaSection" aria-labelledby="final-cta-title">
         <img
           class="finalCtaImage"
@@ -288,8 +343,11 @@
     <footer class="siteFooter">
       <div class="footerBrandColumn">
         <a class="footerBrand" href="#top" aria-label="Alder & Stone home">
-          <span data-brand-name>Alder & Stone</span>
-          <small data-brand-descriptor>Property Management</small>
+          <img class="brandMark" data-brand-mark src="assets/images/brand-mark.webp" alt="" width="192" height="256">
+          <span class="footerBrandText">
+            <span data-brand-name>Alder & Stone</span>
+            <small data-brand-descriptor>Property Management</small>
+          </span>
         </a>
         <p data-footer-summary></p>
       </div>
@@ -307,6 +365,7 @@
       </address>
       <div class="footerBottom">
         <p data-footer-copyright></p>
+        <nav aria-label="Legal" data-footer-legal></nav>
       </div>
     </footer>
   </body>

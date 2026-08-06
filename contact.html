@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Contact Alder & Stone for property management, rental analysis, professional services, advertising and tailored business collaborations."
+    >
+    <meta name="theme-color" content="#f3f0e9">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Contact | Alder &amp; Stone Property Management">
+    <meta
+      property="og:description"
+      content="Start a clear conversation about your property, management needs or business partnership."
+    >
+    <meta property="og:image" content="assets/images/og.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Contact | Alder &amp; Stone Property Management</title>
+    <link rel="icon" href="assets/images/brand-mark.webp" type="image/webp">
+    <link rel="preload" href="assets/fonts/cormorant-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/images/service-commercial-overview.webp" as="image" type="image/webp">
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="assets/css/contact-page.css">
+    <link rel="stylesheet" href="assets/css/cookie-consent.css">
+    <script src="https://unpkg.com/lucide@1.28.0/dist/umd/lucide.min.js" crossorigin="anonymous" defer></script>
+    <script src="config/site-config.js" defer></script>
+    <script src="assets/js/contact-page.js" defer></script>
+    <script src="assets/js/cookie-consent.js" defer></script>
+  </head>
+  <body class="contactPage">
+    <noscript>
+      <p class="noscriptNotice">Please enable JavaScript to view the complete website and submit the contact form.</p>
+    </noscript>
+
+    <header class="siteHeader">
+      <a class="brand" href="index.html" aria-label="Alder &amp; Stone home">
+        <img class="brandMark" data-brand-mark src="assets/images/brand-mark.webp" alt="" width="192" height="256">
+        <span class="brandText">
+          <span class="brandName" data-brand-name>Alder &amp; Stone</span>
+          <span class="brandDescriptor" data-brand-descriptor>Property Management</span>
+        </span>
+      </a>
+
+      <div class="desktopNavWrap">
+        <nav class="desktopNav" aria-label="Primary navigation" data-primary-nav></nav>
+        <a class="headerCta" href="#inquiry">Start Your Request</a>
+      </div>
+
+      <details class="mobileNav">
+        <summary aria-label="Open navigation">
+          <span></span>
+          <span></span>
+        </summary>
+        <nav aria-label="Mobile navigation" data-mobile-nav></nav>
+      </details>
+    </header>
+
+    <main>
+      <section class="contactHero" id="top" aria-labelledby="contact-page-title">
+        <div class="contactHeroCopy">
+          <p class="eyebrow" data-contact-eyebrow></p>
+          <h1 id="contact-page-title" data-contact-heading></h1>
+          <p class="contactHeroBody" data-contact-body></p>
+
+          <dl class="contactDetails">
+            <div>
+              <dt data-contact-email-label></dt>
+              <dd><a href="mailto:hello@alderstonepm.com" data-email-link>hello@alderstonepm.com</a></dd>
+            </div>
+            <div>
+              <dt data-contact-address-label></dt>
+              <dd><span data-address-line-one></span><span data-address-line-two></span></dd>
+            </div>
+            <div>
+              <dt data-contact-response-label></dt>
+              <dd data-contact-response-value></dd>
+            </div>
+          </dl>
+        </div>
+
+        <figure class="contactHeroVisual">
+          <img
+            data-contact-image
+            src="assets/images/service-commercial-overview.webp"
+            alt="Warmly illuminated entrance of a carefully maintained contemporary commercial property"
+            width="1024"
+            height="1536"
+          >
+        </figure>
+      </section>
+
+      <section class="contactCollaboration" id="collaborate" aria-labelledby="collaboration-title">
+        <div>
+          <p class="eyebrow" data-collaboration-eyebrow></p>
+          <h2 id="collaboration-title" data-collaboration-title></h2>
+        </div>
+        <p data-collaboration-copy></p>
+      </section>
+
+      <section class="contactPageFormSection" id="inquiry" aria-labelledby="contact-form-title">
+        <div class="contactPageFormIntro">
+          <p class="eyebrow" data-contact-form-eyebrow></p>
+          <h2 id="contact-form-title" data-contact-form-heading></h2>
+          <p data-contact-form-body></p>
+          <a href="mailto:hello@alderstonepm.com" data-email-link>hello@alderstonepm.com</a>
+        </div>
+
+        <div class="contactPageFormPanel">
+          <form class="quoteForm" action="send-mail.php" method="post" data-quote-form>
+            <input class="honeypot" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="formField">
+              <label for="contact-page-name">Full Name</label>
+              <input id="contact-page-name" name="name" type="text" autocomplete="name" required maxlength="100">
+            </div>
+            <div class="formField">
+              <label for="contact-page-email">Email Address</label>
+              <input id="contact-page-email" name="email" type="email" autocomplete="email" required maxlength="160">
+            </div>
+            <div class="formField">
+              <label for="contact-page-inquiry">How can we help?</label>
+              <select id="contact-page-inquiry" name="inquiry_type" required data-inquiry-types>
+                <option value="" disabled selected>Select an inquiry</option>
+              </select>
+            </div>
+            <div class="formField">
+              <label for="contact-page-property">Property Type</label>
+              <select id="contact-page-property" name="property_type" data-property-types>
+                <option value="">Select a property type</option>
+              </select>
+            </div>
+            <div class="formField formFieldWide">
+              <label for="contact-page-address">Property Address</label>
+              <input id="contact-page-address" name="property_address" type="text" autocomplete="street-address" maxlength="220">
+            </div>
+            <div class="formField">
+              <label for="contact-page-units">Number of Units</label>
+              <input id="contact-page-units" name="number_of_units" type="number" min="1" max="100000" inputmode="numeric">
+            </div>
+            <div class="formField formFieldMessage">
+              <label for="contact-page-message">Tell us about your goals</label>
+              <textarea id="contact-page-message" name="message" rows="4" required maxlength="5000"></textarea>
+            </div>
+            <label class="formConsent">
+              <input name="consent" type="checkbox" value="Yes" required>
+              <span>I agree to be contacted by email about this request.</span>
+            </label>
+            <div class="formSubmitRow">
+              <button class="formSubmit" type="submit">
+                <span data-submit-label>Send My Request</span>
+                <span data-lucide="arrow-up-right" aria-hidden="true">↗</span>
+              </button>
+              <p>Typical response time: one business day.</p>
+            </div>
+            <p class="formError" role="alert" hidden data-form-error></p>
+          </form>
+
+          <div class="formSuccess" role="status" aria-live="polite" tabindex="-1" hidden data-form-success>
+            <span aria-hidden="true">Thank you</span>
+            <p></p>
+            <button type="button" data-form-reset>Send another request</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="siteFooter">
+      <div class="footerBrandColumn">
+        <a class="footerBrand" href="index.html" aria-label="Alder &amp; Stone home">
+          <img class="brandMark" data-brand-mark src="assets/images/brand-mark.webp" alt="" width="192" height="256">
+          <span class="footerBrandText">
+            <span data-brand-name>Alder &amp; Stone</span>
+            <small data-brand-descriptor>Property Management</small>
+          </span>
+        </a>
+        <p data-footer-summary></p>
+      </div>
+      <nav class="footerNav" aria-label="Services" data-footer-services>
+        <span>Services</span>
+      </nav>
+      <nav class="footerNav" aria-label="Company" data-footer-company>
+        <span>Company</span>
+      </nav>
+      <address class="footerAddress">
+        <span>Contact</span>
+        <p data-address-line-one></p>
+        <p data-address-line-two></p>
+        <a href="mailto:hello@alderstonepm.com" data-email-link>hello@alderstonepm.com</a>
+      </address>
+      <div class="footerBottom">
+        <p data-footer-copyright></p>
+        <nav aria-label="Legal" data-footer-legal></nav>
+      </div>
+    </footer>
+  </body>
+</html>

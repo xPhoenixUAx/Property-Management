@@ -34,6 +34,10 @@
 
   setText("[data-brand-name]", config.brand.primary);
   setText("[data-brand-descriptor]", config.brand.descriptor);
+  $$('[data-brand-mark]').forEach((mark) => {
+    mark.src = config.brand.mark.src;
+    mark.alt = config.brand.mark.alt;
+  });
 
   const desktopNav = $("[data-primary-nav]");
   const mobileNav = $("[data-mobile-nav]");
@@ -43,22 +47,19 @@
   function buildHeaderMenu() {
     const details = $(".mobileNav");
     const nav = $("[data-mobile-nav]", details);
-    const links = [
-      ...config.navigation.slice(0, 3),
-      { label: "About", href: "#owners" },
-      config.navigation.at(-1),
-    ];
+    const links = config.navigation;
     const linkList = document.createElement("div");
     linkList.className = "headerMenuLinks";
     links.forEach((link, index) => {
       const anchor = document.createElement("a");
       anchor.href = link.href;
-      anchor.innerHTML = `<span>${String(index + 1).padStart(2, "0")}</span><strong>${link.label}</strong><i aria-hidden="true">→</i>`;
+      anchor.style.setProperty("--menu-delay", `${110 + index * 45}ms`);
+      anchor.innerHTML = `<strong>${link.label}</strong><i aria-hidden="true">→</i>`;
       linkList.append(anchor);
     });
     nav.className = "headerMenuPanel";
     nav.replaceChildren();
-    nav.innerHTML = `<a class="headerMenuBrand" href="#top"><strong>${config.brand.primary}</strong><small>${config.brand.descriptor}</small></a>`;
+    nav.innerHTML = `<a class="headerMenuBrand" href="#top"><img class="brandMark" data-brand-mark src="${config.brand.mark.src}" alt="${config.brand.mark.alt}" width="192" height="256"><span class="headerMenuBrandText"><strong>${config.brand.primary}</strong><small>${config.brand.descriptor}</small></span></a>`;
     nav.append(linkList);
     const visual = document.createElement("figure");
     visual.className = "headerMenuVisual";
@@ -66,11 +67,119 @@
     nav.append(visual);
     const meta = document.createElement("div");
     meta.className = "headerMenuMeta";
-    meta.innerHTML = `<a href="mailto:${config.corporateEmail}"><span data-lucide="mail" aria-hidden="true"></span>${config.corporateEmail}</a><a href="tel:${config.corporatePhone.replace(/[^+\d]/g, "")}"><span data-lucide="phone" aria-hidden="true"></span>${config.corporatePhone}</a><a class="headerMenuQuote" href="#contact">Request a Quote <span aria-hidden="true">→</span></a>`;
+    meta.innerHTML = `<a href="mailto:${config.corporateEmail}"><span data-lucide="mail" aria-hidden="true"></span>${config.corporateEmail}</a><a class="headerMenuQuote" href="#contact">Request a Quote <span aria-hidden="true">→</span></a>`;
     nav.append(meta);
-    details.addEventListener("toggle", () => {
-      document.body.classList.toggle("headerMenuOpen", details.open);
-      $("summary", details).setAttribute("aria-label", details.open ? "Close navigation" : "Open navigation");
+
+    const summary = $("summary", details);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const closeDuration = reduceMotion ? 0 : 720;
+    let closeTimer = 0;
+    let lastFocused = null;
+    let afterClose = null;
+
+    const finishClose = () => {
+      window.clearTimeout(closeTimer);
+      details.open = false;
+      details.classList.remove("isMenuVisible", "isMenuClosing");
+      document.body.classList.remove("headerMenuOpen");
+      summary.setAttribute("aria-label", "Open navigation");
+      const callback = afterClose;
+      afterClose = null;
+      callback?.();
+    };
+
+    const openMenu = () => {
+      window.clearTimeout(closeTimer);
+      lastFocused = document.activeElement;
+      details.open = true;
+      details.classList.remove("isMenuClosing");
+      document.body.classList.add("headerMenuOpen");
+      summary.setAttribute("aria-label", "Close navigation");
+
+      if (reduceMotion) {
+        details.classList.add("isMenuVisible");
+        return;
+      }
+
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (details.open) details.classList.add("isMenuVisible");
+        });
+      });
+    };
+
+    const closeMenu = ({ restoreFocus = true, onClosed = null } = {}) => {
+      if (!details.open || details.classList.contains("isMenuClosing")) return;
+      afterClose = onClosed;
+      details.classList.remove("isMenuVisible");
+      details.classList.add("isMenuClosing");
+      summary.setAttribute("aria-label", "Open navigation");
+
+      const complete = () => {
+        finishClose();
+        if (restoreFocus && lastFocused instanceof HTMLElement) lastFocused.focus();
+      };
+
+      if (closeDuration === 0) complete();
+      else closeTimer = window.setTimeout(complete, closeDuration);
+    };
+
+    summary.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (details.open) closeMenu();
+      else openMenu();
+    });
+
+    nav.addEventListener("click", (event) => {
+      const link = event.target.closest("a[href]");
+      if (!link) return;
+
+      const destination = new URL(link.href, window.location.href);
+      const isSamePageAnchor =
+        destination.origin === window.location.origin &&
+        destination.pathname === window.location.pathname &&
+        Boolean(destination.hash);
+
+      if (!isSamePageAnchor) {
+        closeMenu({ restoreFocus: false });
+        return;
+      }
+
+      event.preventDefault();
+      closeMenu({
+        restoreFocus: false,
+        onClosed: () => {
+          const target = document.querySelector(destination.hash);
+          if (!target) return;
+          window.history.pushState(null, "", destination.hash);
+          target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+        },
+      });
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (!details.open) return;
+
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = [...details.querySelectorAll('summary, a[href]')].filter(
+        (element) => element.getClientRects().length,
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
   }
 
@@ -297,6 +406,52 @@
   window.addEventListener("hashchange", syncServiceWithHash);
   renderServices(0);
 
+  setText("[data-about-eyebrow]", config.about.eyebrow);
+  setText("[data-about-heading]", config.about.heading);
+  setText("[data-about-lead]", config.about.lead);
+
+  const aboutPrimaryImage = $("[data-about-primary-image]");
+  aboutPrimaryImage.src = config.about.primaryImage;
+  aboutPrimaryImage.alt = config.about.primaryImageAlt;
+  const aboutSecondaryImage = $("[data-about-secondary-image]");
+  aboutSecondaryImage.src = config.about.secondaryImage;
+  aboutSecondaryImage.alt = config.about.secondaryImageAlt;
+
+  const aboutBody = $("[data-about-body]");
+  config.about.body.forEach((paragraph) => {
+    const copy = document.createElement("p");
+    copy.textContent = paragraph;
+    aboutBody.append(copy);
+  });
+
+  const aboutPrinciples = $("[data-about-principles]");
+  config.about.principles.forEach((principle) => {
+    const item = document.createElement("div");
+    const label = document.createElement("dt");
+    const value = document.createElement("dd");
+    label.textContent = principle.label;
+    value.textContent = principle.value;
+    item.append(label, value);
+    aboutPrinciples.append(item);
+  });
+
+  const aboutSection = $(".aboutSection");
+  const aboutReduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if ("IntersectionObserver" in window && !aboutReduceMotion) {
+    aboutSection.classList.add("is-reveal-ready");
+    const aboutObserver = new IntersectionObserver(
+      ([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        aboutSection.classList.add("is-in-view");
+        observer.disconnect();
+      },
+      { threshold: 0.16 },
+    );
+    aboutObserver.observe(aboutSection);
+  } else {
+    aboutSection.classList.add("is-in-view");
+  }
+
   setText("[data-trust-eyebrow]", config.trust.eyebrow);
   setText("[data-trust-heading]", config.trust.heading);
   setText("[data-trust-copy]", config.trust.body);
@@ -304,11 +459,9 @@
   const trustFactors = $("[data-trust-factors]");
   config.trust.factors.forEach((factor) => {
     const item = document.createElement("li");
-    const number = document.createElement("span");
     const title = document.createElement("strong");
-    number.textContent = factor.number;
     title.textContent = factor.title;
-    item.append(number, title);
+    item.append(title);
     trustFactors.append(item);
   });
 
@@ -341,10 +494,6 @@
     const row = document.createElement("article");
     row.className = "pricingRow";
 
-    const number = document.createElement("span");
-    number.className = "pricingNumber";
-    number.textContent = plan.number;
-
     const name = document.createElement("div");
     name.className = "pricingName";
     const heading = document.createElement("h3");
@@ -361,42 +510,136 @@
     cadence.textContent = plan.cadence;
     price.append(value, cadence);
 
-    row.append(number, name, price);
+    row.append(name, price);
     pricingList.append(row);
   });
 
+  config.testimonials.forEach(({ image }) => {
+    const preload = new Image();
+    preload.src = image;
+  });
+
   let activeTestimonial = 0;
+  const testimonialSection = $(".testimonialSection");
   const testimonialContent = $(".testimonialContent");
   const testimonialPortrait = $(".testimonialPortrait");
+  const testimonialReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const testimonialAutoplayDelay = 6200;
+  const testimonialFadeDuration = 360;
+  let testimonialAutoplayTimer = 0;
+  let testimonialTransitionTimer = 0;
+  let testimonialIsTransitioning = false;
+  let testimonialIsVisible = false;
+  let testimonialPointerPaused = false;
+  let testimonialFocusPaused = false;
 
   function renderTestimonial() {
     const testimonial = config.testimonials[activeTestimonial];
-    setText("[data-testimonial-current]", String(activeTestimonial + 1).padStart(2, "0"));
-    setText("[data-testimonial-total]", String(config.testimonials.length).padStart(2, "0"));
     setText("[data-testimonial-quote]", testimonial.quote);
     setText("[data-testimonial-name]", testimonial.name);
     setText("[data-testimonial-role]", testimonial.role);
     const image = $("[data-testimonial-image]");
     image.src = testimonial.image;
     image.alt = testimonial.imageAlt;
+  }
 
-    [testimonialContent, testimonialPortrait].forEach((element) => {
-      element.style.animation = "none";
-      void element.offsetWidth;
-      element.style.animation = "";
-    });
+  function clearTestimonialAutoplay() {
+    window.clearTimeout(testimonialAutoplayTimer);
+  }
+
+  function canAutoplayTestimonials() {
+    return (
+      !testimonialReducedMotion &&
+      testimonialIsVisible &&
+      !testimonialPointerPaused &&
+      !testimonialFocusPaused &&
+      !document.hidden &&
+      !testimonialIsTransitioning
+    );
+  }
+
+  function scheduleTestimonialAutoplay() {
+    clearTestimonialAutoplay();
+    if (!canAutoplayTestimonials()) return;
+    testimonialAutoplayTimer = window.setTimeout(() => {
+      changeTestimonial(1);
+    }, testimonialAutoplayDelay);
+  }
+
+  function changeTestimonial(direction) {
+    if (testimonialIsTransitioning || config.testimonials.length < 2) return;
+    clearTestimonialAutoplay();
+    testimonialIsTransitioning = true;
+
+    const commitChange = () => {
+      activeTestimonial =
+        (activeTestimonial + direction + config.testimonials.length) % config.testimonials.length;
+      renderTestimonial();
+
+      window.requestAnimationFrame(() => {
+        testimonialSection.classList.remove("isTestimonialLeaving");
+        testimonialTransitionTimer = window.setTimeout(() => {
+          testimonialIsTransitioning = false;
+          scheduleTestimonialAutoplay();
+        }, testimonialReducedMotion ? 0 : 520);
+      });
+    };
+
+    if (testimonialReducedMotion) {
+      commitChange();
+      return;
+    }
+
+    testimonialSection.classList.add("isTestimonialLeaving");
+    testimonialTransitionTimer = window.setTimeout(commitChange, testimonialFadeDuration);
   }
 
   $("[data-testimonial-previous]").addEventListener("click", () => {
-    activeTestimonial =
-      (activeTestimonial - 1 + config.testimonials.length) % config.testimonials.length;
-    renderTestimonial();
+    changeTestimonial(-1);
   });
   $("[data-testimonial-next]").addEventListener("click", () => {
-    activeTestimonial = (activeTestimonial + 1) % config.testimonials.length;
-    renderTestimonial();
+    changeTestimonial(1);
   });
+
+  testimonialSection.addEventListener("mouseenter", () => {
+    testimonialPointerPaused = true;
+    clearTestimonialAutoplay();
+  });
+  testimonialSection.addEventListener("mouseleave", () => {
+    testimonialPointerPaused = false;
+    scheduleTestimonialAutoplay();
+  });
+  testimonialSection.addEventListener("focusin", (event) => {
+    testimonialFocusPaused = event.target.matches(":focus-visible");
+    if (testimonialFocusPaused) clearTestimonialAutoplay();
+  });
+  testimonialSection.addEventListener("focusout", () => {
+    window.requestAnimationFrame(() => {
+      testimonialFocusPaused = testimonialSection.contains(document.activeElement);
+      scheduleTestimonialAutoplay();
+    });
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) clearTestimonialAutoplay();
+    else scheduleTestimonialAutoplay();
+  });
+
+  if ("IntersectionObserver" in window) {
+    const testimonialObserver = new IntersectionObserver(
+      ([entry]) => {
+        testimonialIsVisible = entry.isIntersecting;
+        if (testimonialIsVisible) scheduleTestimonialAutoplay();
+        else clearTestimonialAutoplay();
+      },
+      { threshold: 0.35 },
+    );
+    testimonialObserver.observe(testimonialSection);
+  } else {
+    testimonialIsVisible = true;
+  }
+
   renderTestimonial();
+  scheduleTestimonialAutoplay();
 
   setText("[data-collaboration-eyebrow]", config.advertiseAndCollaborate.eyebrow);
   setText("[data-collaboration-title]", config.advertiseAndCollaborate.title);
@@ -422,6 +665,170 @@
     propertySelect.append(option);
   });
 
+  const customSelectControllers = [];
+
+  function enhanceSelect(select) {
+    const field = select.closest(".formField");
+    const label = field?.querySelector(`label[for="${select.id}"]`);
+    const placeholderOption = [...select.options].find((option) => option.value === "");
+    const selectableOptions = [...select.options].filter((option) => option.value !== "" && !option.disabled);
+    const wrapper = document.createElement("div");
+    const trigger = document.createElement("button");
+    const triggerText = document.createElement("span");
+    const arrow = document.createElement("span");
+    const panel = document.createElement("div");
+    const triggerId = `${select.id}-trigger`;
+    const listboxId = `${select.id}-listbox`;
+
+    wrapper.className = "customSelect";
+    trigger.className = "customSelectTrigger";
+    trigger.type = "button";
+    trigger.id = triggerId;
+    trigger.setAttribute("role", "combobox");
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-controls", listboxId);
+    if (select.required) trigger.setAttribute("aria-required", "true");
+
+    if (label) {
+      if (!label.id) label.id = `${select.id}-label`;
+      trigger.setAttribute("aria-labelledby", `${label.id} ${triggerId}`);
+      label.addEventListener("click", (event) => {
+        event.preventDefault();
+        trigger.focus();
+      });
+    }
+
+    triggerText.className = "customSelectValue";
+    arrow.className = "customSelectArrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.append(document.createElement("i"), document.createElement("i"));
+    trigger.append(triggerText, arrow);
+
+    panel.className = "customSelectPanel";
+    panel.id = listboxId;
+    panel.setAttribute("role", "listbox");
+    panel.setAttribute("aria-hidden", "true");
+
+    const optionElements = selectableOptions.map((option) => {
+      const customOption = document.createElement("div");
+      customOption.className = "customSelectOption";
+      customOption.setAttribute("role", "option");
+      customOption.setAttribute("tabindex", "-1");
+      customOption.dataset.value = option.value;
+      customOption.textContent = option.textContent;
+      panel.append(customOption);
+      return customOption;
+    });
+
+    select.classList.add("customSelectNative");
+    select.tabIndex = -1;
+    select.setAttribute("aria-hidden", "true");
+    select.before(wrapper);
+    wrapper.append(select, trigger, panel);
+
+    function renderValue() {
+      const selected = select.options[select.selectedIndex];
+      const hasValue = Boolean(select.value);
+      triggerText.textContent = hasValue ? selected.textContent : placeholderOption?.textContent || "Select an option";
+      trigger.classList.toggle("is-placeholder", !hasValue);
+      optionElements.forEach((customOption) => {
+        customOption.setAttribute("aria-selected", String(customOption.dataset.value === select.value));
+      });
+    }
+
+    function close({ restoreFocus = false } = {}) {
+      wrapper.classList.remove("is-open");
+      field?.classList.remove("is-select-open");
+      trigger.setAttribute("aria-expanded", "false");
+      panel.setAttribute("aria-hidden", "true");
+      if (restoreFocus) trigger.focus({ preventScroll: true });
+    }
+
+    function open(preferredIndex) {
+      customSelectControllers.forEach((controller) => {
+        if (controller.select !== select) controller.close();
+      });
+      wrapper.classList.add("is-open");
+      field?.classList.add("is-select-open");
+      trigger.setAttribute("aria-expanded", "true");
+      panel.setAttribute("aria-hidden", "false");
+
+      if (Number.isInteger(preferredIndex)) {
+        const selectedIndex = optionElements.findIndex(
+          (customOption) => customOption.dataset.value === select.value,
+        );
+        const targetIndex = selectedIndex >= 0 ? selectedIndex : preferredIndex;
+        optionElements[Math.max(0, Math.min(targetIndex, optionElements.length - 1))]?.focus({ preventScroll: true });
+      }
+    }
+
+    function choose(customOption) {
+      select.value = customOption.dataset.value;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      trigger.removeAttribute("aria-invalid");
+      close({ restoreFocus: true });
+    }
+
+    trigger.addEventListener("click", () => {
+      if (wrapper.classList.contains("is-open")) close();
+      else open();
+    });
+
+    trigger.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        open(event.key === "ArrowDown" ? 0 : optionElements.length - 1);
+      } else if (event.key === "Escape") {
+        close();
+      }
+    });
+
+    optionElements.forEach((customOption, optionIndex) => {
+      customOption.addEventListener("click", () => choose(customOption));
+      customOption.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          const direction = event.key === "ArrowDown" ? 1 : -1;
+          const nextIndex = (optionIndex + direction + optionElements.length) % optionElements.length;
+          optionElements[nextIndex].focus({ preventScroll: true });
+        } else if (event.key === "Home" || event.key === "End") {
+          event.preventDefault();
+          optionElements[event.key === "Home" ? 0 : optionElements.length - 1].focus({ preventScroll: true });
+        } else if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          choose(customOption);
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          close({ restoreFocus: true });
+        } else if (event.key === "Tab") {
+          close();
+        }
+      });
+    });
+
+    select.addEventListener("change", renderValue);
+    select.addEventListener("invalid", (event) => {
+      event.preventDefault();
+      trigger.setAttribute("aria-invalid", "true");
+      trigger.focus({ preventScroll: true });
+    });
+
+    const controller = { select, wrapper, trigger, close, renderValue };
+    customSelectControllers.push(controller);
+    renderValue();
+    return controller;
+  }
+
+  enhanceSelect(inquirySelect);
+  enhanceSelect(propertySelect);
+
+  document.addEventListener("pointerdown", (event) => {
+    customSelectControllers.forEach((controller) => {
+      if (!controller.wrapper.contains(event.target)) controller.close();
+    });
+  });
+
   const form = $("[data-quote-form]");
   const submitButton = $('button[type="submit"]', form);
   const submitLabel = $("[data-submit-label]");
@@ -429,6 +836,16 @@
   const successPanel = $("[data-form-success]");
   $("p", successPanel).textContent = config.forms.successMessage;
   form.action = config.forms.endpoint;
+
+  form.addEventListener("reset", () => {
+    window.setTimeout(() => {
+      customSelectControllers.forEach((controller) => {
+        controller.close();
+        controller.trigger.removeAttribute("aria-invalid");
+        controller.renderValue();
+      });
+    }, 0);
+  });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -468,6 +885,68 @@
     $("#contact-name").focus();
   });
 
+  setText("[data-faq-eyebrow]", config.faq.eyebrow);
+  setText("[data-faq-heading]", config.faq.heading);
+  setText("[data-faq-intro]", config.faq.intro);
+
+  const faqCta = $("[data-faq-cta]");
+  faqCta.href = config.faq.ctaHref;
+  $("span", faqCta).textContent = config.faq.ctaLabel;
+
+  const faqList = $("[data-faq-list]");
+  const faqItems = config.faq.items.map((item, index) => {
+    const itemElement = document.createElement("article");
+    const questionId = `faq-question-${index + 1}`;
+    const answerId = `faq-answer-${index + 1}`;
+    itemElement.className = "faqItem";
+
+    const question = document.createElement("button");
+    question.className = "faqQuestion";
+    question.type = "button";
+    question.id = questionId;
+    question.setAttribute("aria-expanded", String(index === 0));
+    question.setAttribute("aria-controls", answerId);
+
+    const questionText = document.createElement("span");
+    questionText.textContent = item.question;
+    const toggle = document.createElement("span");
+    toggle.className = "faqToggle";
+    toggle.setAttribute("aria-hidden", "true");
+    toggle.append(document.createElement("i"), document.createElement("i"));
+    question.append(questionText, toggle);
+
+    const answer = document.createElement("div");
+    answer.className = "faqAnswer";
+    answer.id = answerId;
+    answer.setAttribute("role", "region");
+    answer.setAttribute("aria-labelledby", questionId);
+    answer.setAttribute("aria-hidden", String(index !== 0));
+    const answerInner = document.createElement("div");
+    const answerCopy = document.createElement("p");
+    answerCopy.textContent = item.answer;
+    answerInner.append(answerCopy);
+    answer.append(answerInner);
+
+    if (index === 0) itemElement.classList.add("is-open");
+    itemElement.append(question, answer);
+    faqList.append(itemElement);
+
+    return { itemElement, question, answer };
+  });
+
+  faqItems.forEach((currentItem) => {
+    currentItem.question.addEventListener("click", () => {
+      const shouldOpen = currentItem.question.getAttribute("aria-expanded") !== "true";
+
+      faqItems.forEach(({ itemElement, question, answer }) => {
+        const isCurrentOpen = shouldOpen && itemElement === currentItem.itemElement;
+        itemElement.classList.toggle("is-open", isCurrentOpen);
+        question.setAttribute("aria-expanded", String(isCurrentOpen));
+        answer.setAttribute("aria-hidden", String(!isCurrentOpen));
+      });
+    });
+  });
+
   setText("[data-final-eyebrow]", config.finalCta.eyebrow);
   setText("[data-final-heading]", config.finalCta.heading);
   setText("[data-final-copy]", config.finalCta.body);
@@ -484,12 +963,7 @@
   setText("[data-address-line-two]", config.address.line2);
   appendLinks($("[data-footer-services]"), config.footer.serviceLinks);
   appendLinks($("[data-footer-company]"), config.footer.companyLinks);
-
-  $$(".mobileNav a").forEach((link) => {
-    link.addEventListener("click", () => {
-      $(".mobileNav").removeAttribute("open");
-    });
-  });
+  appendLinks($("[data-footer-legal]"), config.footer.legalLinks);
 
   if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 1.5 } });
 })();

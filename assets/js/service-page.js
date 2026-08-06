@@ -12,6 +12,10 @@
 
   setText("[data-brand-name]", config.brand.primary);
   setText("[data-brand-descriptor]", config.brand.descriptor);
+  $$('[data-brand-mark]').forEach((mark) => {
+    mark.src = config.brand.mark.src;
+    mark.alt = config.brand.mark.alt;
+  });
   setText("[data-service-title]", service.title);
   setText("[data-service-overview]", service.overview);
   setText("[data-service-process-intro]", service.processIntro);
@@ -22,6 +26,20 @@
   setText("[data-footer-copyright]", config.footer.copyright);
   setText("[data-address-line-one]", config.address.line1);
   setText("[data-address-line-two]", config.address.line2);
+
+  const footerBottom = $(".footerBottom");
+  if (footerBottom && config.footer.legalLinks?.length) {
+    const legalLinks = document.createElement("nav");
+    legalLinks.setAttribute("aria-label", "Legal pages");
+    legalLinks.setAttribute("data-footer-legal", "");
+    config.footer.legalLinks.forEach((link) => {
+      const anchor = document.createElement("a");
+      anchor.href = link.href;
+      anchor.textContent = link.label;
+      legalLinks.append(anchor);
+    });
+    footerBottom.append(legalLinks);
+  }
 
   const heroImage = $("[data-service-hero-image]");
   heroImage.src = service.heroImage;
@@ -42,20 +60,21 @@
       { label: "Services", href: "index.html#services" },
       { label: "Why Us", href: "index.html#owners" },
       { label: "Pricing", href: "index.html#pricing" },
-      { label: "About", href: "index.html#owners" },
-      { label: "Contact", href: "index.html#contact" },
+      { label: "About Us", href: "index.html#about" },
+      { label: "Contact", href: "contact.html" },
     ];
     const linkList = document.createElement("div");
     linkList.className = "headerMenuLinks";
     links.forEach((link, index) => {
       const anchor = document.createElement("a");
       anchor.href = link.href;
-      anchor.innerHTML = `<span>${String(index + 1).padStart(2, "0")}</span><strong>${link.label}</strong><i aria-hidden="true">→</i>`;
+      anchor.style.setProperty("--menu-delay", `${110 + index * 45}ms`);
+      anchor.innerHTML = `<strong>${link.label}</strong><i aria-hidden="true">→</i>`;
       linkList.append(anchor);
     });
     nav.className = "headerMenuPanel";
     nav.replaceChildren();
-    nav.innerHTML = `<a class="headerMenuBrand" href="index.html"><strong>${config.brand.primary}</strong><small>${config.brand.descriptor}</small></a>`;
+    nav.innerHTML = `<a class="headerMenuBrand" href="index.html"><img class="brandMark" data-brand-mark src="${config.brand.mark.src}" alt="${config.brand.mark.alt}" width="192" height="256"><span class="headerMenuBrandText"><strong>${config.brand.primary}</strong><small>${config.brand.descriptor}</small></span></a>`;
     nav.append(linkList);
     const visual = document.createElement("figure");
     visual.className = "headerMenuVisual";
@@ -63,11 +82,89 @@
     nav.append(visual);
     const meta = document.createElement("div");
     meta.className = "headerMenuMeta";
-    meta.innerHTML = `<a href="mailto:${config.corporateEmail}"><span data-lucide="mail" aria-hidden="true"></span>${config.corporateEmail}</a><a href="tel:${config.corporatePhone.replace(/[^+\d]/g, "")}"><span data-lucide="phone" aria-hidden="true"></span>${config.corporatePhone}</a><a class="headerMenuQuote" href="index.html#contact">Request a Quote <span aria-hidden="true">→</span></a>`;
+    meta.innerHTML = `<a href="mailto:${config.corporateEmail}"><span data-lucide="mail" aria-hidden="true"></span>${config.corporateEmail}</a><a class="headerMenuQuote" href="contact.html">Request a Quote <span aria-hidden="true">→</span></a>`;
     nav.append(meta);
-    details.addEventListener("toggle", () => {
-      document.body.classList.toggle("headerMenuOpen", details.open);
-      $("summary", details).setAttribute("aria-label", details.open ? "Close navigation" : "Open navigation");
+
+    const summary = $("summary", details);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const closeDuration = reduceMotion ? 0 : 720;
+    let closeTimer = 0;
+    let lastFocused = null;
+
+    const finishClose = () => {
+      window.clearTimeout(closeTimer);
+      details.open = false;
+      details.classList.remove("isMenuVisible", "isMenuClosing");
+      document.body.classList.remove("headerMenuOpen");
+      summary.setAttribute("aria-label", "Open navigation");
+    };
+
+    const openMenu = () => {
+      window.clearTimeout(closeTimer);
+      lastFocused = document.activeElement;
+      details.open = true;
+      details.classList.remove("isMenuClosing");
+      document.body.classList.add("headerMenuOpen");
+      summary.setAttribute("aria-label", "Close navigation");
+
+      if (reduceMotion) {
+        details.classList.add("isMenuVisible");
+        return;
+      }
+
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (details.open) details.classList.add("isMenuVisible");
+        });
+      });
+    };
+
+    const closeMenu = ({ restoreFocus = true } = {}) => {
+      if (!details.open || details.classList.contains("isMenuClosing")) return;
+      details.classList.remove("isMenuVisible");
+      details.classList.add("isMenuClosing");
+      summary.setAttribute("aria-label", "Open navigation");
+
+      const complete = () => {
+        finishClose();
+        if (restoreFocus && lastFocused instanceof HTMLElement) lastFocused.focus();
+      };
+
+      if (closeDuration === 0) complete();
+      else closeTimer = window.setTimeout(complete, closeDuration);
+    };
+
+    summary.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (details.open) closeMenu();
+      else openMenu();
+    });
+
+    nav.addEventListener("click", () => closeMenu({ restoreFocus: false }));
+
+    document.addEventListener("keydown", (event) => {
+      if (!details.open) return;
+
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = [...details.querySelectorAll('summary, a[href]')].filter(
+        (element) => element.getClientRects().length,
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
   }
 
@@ -153,9 +250,6 @@
     link.href = `mailto:${config.corporateEmail}`;
     link.textContent = config.corporateEmail;
   });
-
-  const mobileNav = $(".mobileNav");
-  $$(".mobileNav a").forEach((link) => link.addEventListener("click", () => mobileNav.removeAttribute("open")));
 
   const serviceDialog = $("[data-service-dialog]");
   const dialogTitle = $("[data-service-detail-title]");

@@ -37,7 +37,7 @@ function respond(bool $success, string $message, int $status, bool $expectsJson)
     echo '<main style="max-width:680px;margin:12vh auto;padding:40px">';
     echo '<h1 style="font-family:Georgia,serif;font-size:52px;font-weight:400">' . $safeTitle . '</h1>';
     echo '<p style="font-size:17px;line-height:1.7">' . $safeMessage . '</p>';
-    echo '<a href="index.html#contact" style="color:#181917">Return to the website</a>';
+    echo '<a href="contact.html" style="color:#181917">Return to the contact page</a>';
     echo '</main></body></html>';
     exit;
 }
