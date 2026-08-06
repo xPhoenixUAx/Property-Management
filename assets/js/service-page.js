@@ -35,11 +35,18 @@
   document.title = serviceDirectoryItem.pageTitle;
   const description = $('meta[name="description"]');
   if (description) description.content = service.overview;
+  const openGraphTitle = $('meta[property="og:title"]');
+  const openGraphDescription = $('meta[property="og:description"]');
+  if (openGraphTitle) openGraphTitle.content = document.title;
+  if (openGraphDescription && description) openGraphDescription.content = description.content;
   const favicon = $('link[rel="icon"]');
   if (favicon) favicon.href = config.brand.mark.src;
 
   setText("[data-brand-name]", config.brand.primary);
   setText("[data-brand-descriptor]", config.brand.descriptor);
+  $$(".brand[aria-label], .footerBrand[aria-label]").forEach((link) => {
+    link.setAttribute("aria-label", `${config.brand.primary} home`);
+  });
   $$('[data-brand-mark]').forEach((mark) => {
     mark.src = config.brand.mark.src;
     mark.alt = config.brand.mark.alt;

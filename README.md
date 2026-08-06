@@ -1,6 +1,6 @@
 # Alder & Stone Property Management
 
-A dependency-free property management website built with semantic HTML, plain CSS, vanilla JavaScript and a PHP contact-form handler.
+A build-step-free property management website built with semantic HTML, plain CSS, vanilla JavaScript and a PHP contact-form handler. Interface icons use a pinned Lucide browser script loaded from `unpkg.com`; no package manager or framework runtime is required.
 
 ## Local preview
 
@@ -23,10 +23,21 @@ The `log` transport writes local test submissions to the system temporary direct
 
 Replace the placeholder addresses before launch. The configured `senderEmail` should belong to the production website domain.
 
+The current `Owner Portal` footer link routes to the contact form. Replace it with the real portal URL in `config/site-config.js` when the portal provider is known.
+
 ## Production requirements
 
 - PHP 8.0 or newer.
 - A configured PHP mail transport. The hosting provider must allow `mail()`, or the handler can be adapted to the provider's authenticated SMTP service.
 - The website root should point to this directory.
+
+Upload only the runtime files and directories:
+
+- all root-level `.html` files;
+- `send-mail.php`;
+- `assets/`;
+- `config/site-config.js`.
+
+Do not upload `.git/`, `.gitignore`, `AGENTS.md` or `README.md` into the public web root.
 
 No Node.js build, React runtime, package manager or JavaScript framework is required.
