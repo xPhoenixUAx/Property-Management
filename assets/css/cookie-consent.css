@@ -405,6 +405,13 @@
   .cookiePreferencesFooter > button {
     width: 100%;
   }
+
+  .footerBottom .cookieSettingsLink {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+    padding: 0.45rem 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

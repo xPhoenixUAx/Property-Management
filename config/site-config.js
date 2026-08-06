@@ -23,6 +23,7 @@ window.SITE_CONFIG = Object.freeze({
     { label: "Pricing", href: "#pricing" },
     { label: "Contact", href: "contact.html" },
   ],
+  menuHomeLink: { label: "Home", href: "#top" },
   hero: {
     eyebrow: "Premium Property Management",
     headline: ["Property", "Management", "That Works", "Quietly."],

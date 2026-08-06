@@ -56,13 +56,12 @@
   function buildHeaderMenu() {
     const details = $(".mobileNav");
     const nav = $("nav", details);
-    const links = [
-      { label: "Services", href: "index.html#services" },
-      { label: "Why Us", href: "index.html#owners" },
-      { label: "Pricing", href: "index.html#pricing" },
-      { label: "About Us", href: "index.html#about" },
-      { label: "Contact", href: "contact.html" },
-    ];
+    const links = [config.menuHomeLink, ...config.navigation]
+      .filter(Boolean)
+      .map((link) => ({
+        ...link,
+        href: link.href.startsWith("#") ? `index.html${link.href}` : link.href,
+      }));
     const linkList = document.createElement("div");
     linkList.className = "headerMenuLinks";
     links.forEach((link, index) => {
@@ -71,6 +70,25 @@
       anchor.style.setProperty("--menu-delay", `${110 + index * 45}ms`);
       anchor.innerHTML = `<strong>${link.label}</strong><i aria-hidden="true">→</i>`;
       linkList.append(anchor);
+
+      if (link.label === "Services") {
+        anchor.classList.add("headerMenuServicesLink");
+        const serviceMenu = document.createElement("details");
+        serviceMenu.className = "headerMenuServices";
+        serviceMenu.style.setProperty("--menu-delay", `${110 + index * 45}ms`);
+        serviceMenu.innerHTML = `<summary><strong>${link.label}</strong><i aria-hidden="true">→</i></summary>`;
+        const serviceList = document.createElement("div");
+        serviceList.className = "headerMenuServiceList";
+        config.services.forEach((serviceItem) => {
+          const serviceLink = document.createElement("a");
+          serviceLink.href = serviceItem.href;
+          serviceLink.textContent = serviceItem.title;
+          if (serviceItem.id === serviceId) serviceLink.setAttribute("aria-current", "page");
+          serviceList.append(serviceLink);
+        });
+        serviceMenu.append(serviceList);
+        linkList.append(serviceMenu);
+      }
     });
     nav.className = "headerMenuPanel";
     nav.replaceChildren();

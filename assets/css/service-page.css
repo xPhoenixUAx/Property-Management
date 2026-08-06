@@ -1147,20 +1147,15 @@
 
 .serviceIncludes li,
 .serviceIncludes li:nth-child(even) {
-  display: grid;
+  display: block;
   min-height: clamp(6rem, 7vw, 7rem);
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(1rem, 2vw, 1.75rem);
-  padding: 1.25rem clamp(1.25rem, 2.5vw, 2.5rem) 1.25rem 0;
+  padding: 0;
   border-right: 0;
   border-bottom: 1px solid var(--line);
   color: var(--ink);
 }
 
 .serviceIncludes li:nth-child(even) {
-  padding-right: 0;
-  padding-left: clamp(1.25rem, 2.5vw, 2.5rem);
   border-left: 1px solid var(--line);
 }
 
@@ -1291,13 +1286,9 @@
   .serviceIncludes li:nth-child(even) {
     width: 100%;
     min-width: 0;
-    min-height: 6.75rem;
-    padding: 1rem 0;
+    min-height: 5.75rem;
+    padding: 0;
     border-left: 0;
-  }
-
-  .serviceIncludes li {
-    grid-template-columns: 3.5rem minmax(0, 1fr) 1rem;
   }
 
   .serviceIncludeIcon {
@@ -1427,5 +1418,38 @@
     grid-column: 2;
     grid-row: 1;
     justify-self: end;
+  }
+}
+
+/* Keep service-page headers consistent with the shared mobile header. */
+@media (max-width: 520px) {
+  .servicePage .siteHeader {
+    border-bottom: 1px solid rgba(24, 25, 23, 0.08);
+    background: rgba(250, 249, 245, 0.84);
+    box-shadow: 0 0.45rem 1.4rem rgba(24, 25, 23, 0.045);
+    -webkit-backdrop-filter: blur(16px) saturate(115%);
+    backdrop-filter: blur(16px) saturate(115%);
+  }
+
+  .servicePage .siteHeader .brand,
+  .servicePage .siteHeader .mobileNav:not([open]) summary {
+    color: var(--ink);
+  }
+
+  .servicePage .siteHeader .brandDescriptor {
+    color: var(--muted-ink);
+  }
+
+  .servicePage .siteHeader .mobileNav:not([open]) summary {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .servicePage .siteHeader .mobileNav:not([open]) summary::after {
+    border-color: rgba(24, 25, 23, 0.58);
+  }
+
+  .servicePage .siteHeader .mobileNav:not([open]) summary > span {
+    background: var(--ink);
   }
 }

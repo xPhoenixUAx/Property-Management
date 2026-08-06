@@ -47,7 +47,7 @@
   function buildHeaderMenu() {
     const details = $(".mobileNav");
     const nav = $("[data-mobile-nav]", details);
-    const links = config.navigation;
+    const links = [config.menuHomeLink, ...config.navigation].filter(Boolean);
     const linkList = document.createElement("div");
     linkList.className = "headerMenuLinks";
     links.forEach((link, index) => {
@@ -56,6 +56,24 @@
       anchor.style.setProperty("--menu-delay", `${110 + index * 45}ms`);
       anchor.innerHTML = `<strong>${link.label}</strong><i aria-hidden="true">→</i>`;
       linkList.append(anchor);
+
+      if (link.label === "Services") {
+        anchor.classList.add("headerMenuServicesLink");
+        const serviceMenu = document.createElement("details");
+        serviceMenu.className = "headerMenuServices";
+        serviceMenu.style.setProperty("--menu-delay", `${110 + index * 45}ms`);
+        serviceMenu.innerHTML = `<summary><strong>${link.label}</strong><i aria-hidden="true">→</i></summary>`;
+        const serviceList = document.createElement("div");
+        serviceList.className = "headerMenuServiceList";
+        config.services.forEach((service) => {
+          const serviceLink = document.createElement("a");
+          serviceLink.href = service.href;
+          serviceLink.textContent = service.title;
+          serviceList.append(serviceLink);
+        });
+        serviceMenu.append(serviceList);
+        linkList.append(serviceMenu);
+      }
     });
     nav.className = "headerMenuPanel";
     nav.replaceChildren();
