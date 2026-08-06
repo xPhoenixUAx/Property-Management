@@ -6,6 +6,12 @@
     throw new Error("SITE_CONFIG is not available.");
   }
 
+  const pageContentElement = document.querySelector("#home-page-content");
+  if (!pageContentElement) {
+    throw new Error("Home page content is not available.");
+  }
+  const pageContent = JSON.parse(pageContentElement.textContent);
+
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
@@ -28,9 +34,11 @@
     });
   }
 
-  document.title = `${config.brand.primary} | Property Management That Works Quietly`;
+  document.title = config.pageTitles.home;
   const description = $('meta[name="description"]');
   if (description) description.content = config.siteDescription;
+  const favicon = $('link[rel="icon"]');
+  if (favicon) favicon.href = config.brand.mark.src;
 
   setText("[data-brand-name]", config.brand.primary);
   setText("[data-brand-descriptor]", config.brand.descriptor);
@@ -57,7 +65,7 @@
       anchor.innerHTML = `<strong>${link.label}</strong><i aria-hidden="true">→</i>`;
       linkList.append(anchor);
 
-      if (link.label === "Services") {
+      if (link.href === "#services") {
         anchor.classList.add("headerMenuServicesLink");
         const serviceMenu = document.createElement("details");
         serviceMenu.className = "headerMenuServices";
@@ -203,9 +211,9 @@
 
   buildHeaderMenu();
 
-  setText("[data-hero-eyebrow]", config.hero.eyebrow);
+  setText("[data-hero-eyebrow]", pageContent.hero.eyebrow);
   const heroHeadline = $("[data-hero-headline]");
-  config.hero.headline.forEach((line, index) => {
+  pageContent.hero.headline.forEach((line, index) => {
     const mask = document.createElement("span");
     const text = document.createElement("span");
     mask.className = "headlineMask";
@@ -214,15 +222,15 @@
     mask.append(text);
     heroHeadline.append(mask);
   });
-  setText("[data-hero-copy]", config.hero.supportingCopy);
+  setText("[data-hero-copy]", pageContent.hero.supportingCopy);
   const heroCta = $("[data-hero-cta]");
-  heroCta.href = config.hero.ctaHref;
-  $("span", heroCta).textContent = config.hero.ctaLabel;
+  heroCta.href = pageContent.hero.ctaHref;
+  $("span", heroCta).textContent = pageContent.hero.ctaLabel;
   const heroImage = $("[data-hero-image]");
-  heroImage.src = config.hero.image;
-  heroImage.alt = config.hero.imageAlt;
+  heroImage.src = pageContent.hero.image;
+  heroImage.alt = pageContent.hero.imageAlt;
   const heroStats = $("[data-hero-stats]");
-  config.hero.statistics.forEach((stat) => {
+  pageContent.hero.statistics.forEach((stat) => {
     const item = document.createElement("div");
     const value = document.createElement("strong");
     const label = document.createElement("span");
@@ -233,12 +241,12 @@
     heroStats.append(item);
   });
 
-  setText("[data-services-eyebrow]", config.servicesIntro.eyebrow);
-  setText("[data-services-heading]", config.servicesIntro.heading);
-  setText("[data-services-copy]", config.servicesIntro.body);
-  $("[data-services-link] span").textContent = config.servicesIntro.linkLabel;
+  setText("[data-services-eyebrow]", pageContent.servicesIntro.eyebrow);
+  setText("[data-services-heading]", pageContent.servicesIntro.heading);
+  setText("[data-services-copy]", pageContent.servicesIntro.body);
+  $("[data-services-link] span").textContent = pageContent.servicesIntro.linkLabel;
   const servicesList = $("[data-services-list]");
-  config.services.forEach((service, index) => {
+  pageContent.services.forEach((service, index) => {
     const article = document.createElement("article");
     const link = document.createElement("a");
     const text = document.createElement("div");
@@ -305,7 +313,7 @@
       item.classList.toggle("isActive", isActive);
       item.setAttribute(
         "aria-label",
-        `${index + 1} of ${total}: ${config.services[index].title}`,
+        `${index + 1} of ${total}: ${pageContent.services[index].title}`,
       );
       link.tabIndex = isActive ? 0 : -1;
       if (isActive) link.setAttribute("aria-current", "true");
@@ -314,7 +322,7 @@
 
     servicesStage.setAttribute(
       "aria-label",
-      `Property management services. ${config.services[activeService].title} is selected.`,
+      `Property management services. ${pageContent.services[activeService].title} is selected.`,
     );
 
     if (focusStage) servicesStage.focus({ preventScroll: true });
@@ -417,33 +425,33 @@
 
   function syncServiceWithHash() {
     const hash = window.location.hash.slice(1);
-    const index = config.services.findIndex((service) => service.id === hash);
+    const index = pageContent.services.findIndex((service) => service.id === hash);
     if (index >= 0) renderServices(index);
   }
 
   window.addEventListener("hashchange", syncServiceWithHash);
   renderServices(0);
 
-  setText("[data-about-eyebrow]", config.about.eyebrow);
-  setText("[data-about-heading]", config.about.heading);
-  setText("[data-about-lead]", config.about.lead);
+  setText("[data-about-eyebrow]", pageContent.about.eyebrow);
+  setText("[data-about-heading]", pageContent.about.heading);
+  setText("[data-about-lead]", pageContent.about.lead);
 
   const aboutPrimaryImage = $("[data-about-primary-image]");
-  aboutPrimaryImage.src = config.about.primaryImage;
-  aboutPrimaryImage.alt = config.about.primaryImageAlt;
+  aboutPrimaryImage.src = pageContent.about.primaryImage;
+  aboutPrimaryImage.alt = pageContent.about.primaryImageAlt;
   const aboutSecondaryImage = $("[data-about-secondary-image]");
-  aboutSecondaryImage.src = config.about.secondaryImage;
-  aboutSecondaryImage.alt = config.about.secondaryImageAlt;
+  aboutSecondaryImage.src = pageContent.about.secondaryImage;
+  aboutSecondaryImage.alt = pageContent.about.secondaryImageAlt;
 
   const aboutBody = $("[data-about-body]");
-  config.about.body.forEach((paragraph) => {
+  pageContent.about.body.forEach((paragraph) => {
     const copy = document.createElement("p");
     copy.textContent = paragraph;
     aboutBody.append(copy);
   });
 
   const aboutPrinciples = $("[data-about-principles]");
-  config.about.principles.forEach((principle) => {
+  pageContent.about.principles.forEach((principle) => {
     const item = document.createElement("div");
     const label = document.createElement("dt");
     const value = document.createElement("dd");
@@ -470,12 +478,12 @@
     aboutSection.classList.add("is-in-view");
   }
 
-  setText("[data-trust-eyebrow]", config.trust.eyebrow);
-  setText("[data-trust-heading]", config.trust.heading);
-  setText("[data-trust-copy]", config.trust.body);
-  setText("[data-trust-signature]", config.trust.signature);
+  setText("[data-trust-eyebrow]", pageContent.trust.eyebrow);
+  setText("[data-trust-heading]", pageContent.trust.heading);
+  setText("[data-trust-copy]", pageContent.trust.body);
+  setText("[data-trust-signature]", pageContent.trust.signature);
   const trustFactors = $("[data-trust-factors]");
-  config.trust.factors.forEach((factor) => {
+  pageContent.trust.factors.forEach((factor) => {
     const item = document.createElement("li");
     const title = document.createElement("strong");
     title.textContent = factor.title;
@@ -483,14 +491,14 @@
     trustFactors.append(item);
   });
 
-  setText("[data-performance-eyebrow]", config.performance.eyebrow);
-  setText("[data-performance-heading]", config.performance.heading);
-  setText("[data-performance-copy]", config.performance.body);
+  setText("[data-performance-eyebrow]", pageContent.performance.eyebrow);
+  setText("[data-performance-heading]", pageContent.performance.heading);
+  setText("[data-performance-copy]", pageContent.performance.body);
   const performanceImage = $("[data-performance-image]");
-  performanceImage.src = config.performance.image;
-  performanceImage.alt = config.performance.imageAlt;
+  performanceImage.src = pageContent.performance.image;
+  performanceImage.alt = pageContent.performance.imageAlt;
   const metrics = $("[data-performance-metrics]");
-  config.performance.metrics.forEach((metric) => {
+  pageContent.performance.metrics.forEach((metric) => {
     const item = document.createElement("div");
     const label = document.createElement("dt");
     const value = document.createElement("dd");
@@ -500,15 +508,15 @@
     metrics.append(item);
   });
 
-  setText("[data-pricing-eyebrow]", config.pricing.eyebrow);
-  setText("[data-pricing-heading]", config.pricing.heading);
-  setText("[data-pricing-copy]", config.pricing.body);
-  setText("[data-pricing-note]", config.pricing.note);
+  setText("[data-pricing-eyebrow]", pageContent.pricing.eyebrow);
+  setText("[data-pricing-heading]", pageContent.pricing.heading);
+  setText("[data-pricing-copy]", pageContent.pricing.body);
+  setText("[data-pricing-note]", pageContent.pricing.note);
   const pricingCta = $("[data-pricing-cta]");
-  pricingCta.href = config.pricing.ctaHref;
-  $("span", pricingCta).textContent = config.pricing.ctaLabel;
+  pricingCta.href = pageContent.pricing.ctaHref;
+  $("span", pricingCta).textContent = pageContent.pricing.ctaLabel;
   const pricingList = $("[data-pricing-list]");
-  config.pricing.plans.forEach((plan) => {
+  pageContent.pricing.plans.forEach((plan) => {
     const row = document.createElement("article");
     row.className = "pricingRow";
 
@@ -532,7 +540,7 @@
     pricingList.append(row);
   });
 
-  config.testimonials.forEach(({ image }) => {
+  pageContent.testimonials.forEach(({ image }) => {
     const preload = new Image();
     preload.src = image;
   });
@@ -552,7 +560,7 @@
   let testimonialFocusPaused = false;
 
   function renderTestimonial() {
-    const testimonial = config.testimonials[activeTestimonial];
+    const testimonial = pageContent.testimonials[activeTestimonial];
     setText("[data-testimonial-quote]", testimonial.quote);
     setText("[data-testimonial-name]", testimonial.name);
     setText("[data-testimonial-role]", testimonial.role);
@@ -585,13 +593,13 @@
   }
 
   function changeTestimonial(direction) {
-    if (testimonialIsTransitioning || config.testimonials.length < 2) return;
+    if (testimonialIsTransitioning || pageContent.testimonials.length < 2) return;
     clearTestimonialAutoplay();
     testimonialIsTransitioning = true;
 
     const commitChange = () => {
       activeTestimonial =
-        (activeTestimonial + direction + config.testimonials.length) % config.testimonials.length;
+        (activeTestimonial + direction + pageContent.testimonials.length) % pageContent.testimonials.length;
       renderTestimonial();
 
       window.requestAnimationFrame(() => {
@@ -682,6 +690,29 @@
     option.textContent = label;
     propertySelect.append(option);
   });
+
+  const formLabels = config.forms.labels;
+  [
+    ["name", formLabels.name],
+    ["email", formLabels.email],
+    ["inquiry_type", formLabels.inquiryType],
+    ["property_type", formLabels.propertyType],
+    ["property_address", formLabels.propertyAddress],
+    ["number_of_units", formLabels.units],
+    ["message", formLabels.message],
+  ].forEach(([name, label]) => {
+    const control = $(`[name="${name}"]`);
+    const fieldLabel = control?.closest(".formField")?.querySelector("label");
+    if (fieldLabel) fieldLabel.textContent = label;
+  });
+  if (inquirySelect.options[0]) inquirySelect.options[0].textContent = formLabels.inquiryPlaceholder;
+  if (propertySelect.options[0]) propertySelect.options[0].textContent = formLabels.propertyPlaceholder;
+  const consentLabel = $('[name="consent"]')?.closest(".formConsent")?.querySelector("span");
+  if (consentLabel) consentLabel.textContent = formLabels.consent;
+  const responseNote = $(".formSubmitRow > p");
+  if (responseNote) responseNote.textContent = formLabels.responseNote;
+  const resetButton = $("[data-form-reset]");
+  if (resetButton) resetButton.textContent = formLabels.reset;
 
   const customSelectControllers = [];
 
@@ -852,6 +883,7 @@
   const submitLabel = $("[data-submit-label]");
   const errorMessage = $("[data-form-error]");
   const successPanel = $("[data-form-success]");
+  submitLabel.textContent = config.forms.submitLabel;
   $("p", successPanel).textContent = config.forms.successMessage;
   form.action = config.forms.endpoint;
 
@@ -903,16 +935,16 @@
     $("#contact-name").focus();
   });
 
-  setText("[data-faq-eyebrow]", config.faq.eyebrow);
-  setText("[data-faq-heading]", config.faq.heading);
-  setText("[data-faq-intro]", config.faq.intro);
+  setText("[data-faq-eyebrow]", pageContent.faq.eyebrow);
+  setText("[data-faq-heading]", pageContent.faq.heading);
+  setText("[data-faq-intro]", pageContent.faq.intro);
 
   const faqCta = $("[data-faq-cta]");
-  faqCta.href = config.faq.ctaHref;
-  $("span", faqCta).textContent = config.faq.ctaLabel;
+  faqCta.href = pageContent.faq.ctaHref;
+  $("span", faqCta).textContent = pageContent.faq.ctaLabel;
 
   const faqList = $("[data-faq-list]");
-  const faqItems = config.faq.items.map((item, index) => {
+  const faqItems = pageContent.faq.items.map((item, index) => {
     const itemElement = document.createElement("article");
     const questionId = `faq-question-${index + 1}`;
     const answerId = `faq-answer-${index + 1}`;
@@ -965,20 +997,23 @@
     });
   });
 
-  setText("[data-final-eyebrow]", config.finalCta.eyebrow);
-  setText("[data-final-heading]", config.finalCta.heading);
-  setText("[data-final-copy]", config.finalCta.body);
+  setText("[data-final-eyebrow]", pageContent.finalCta.eyebrow);
+  setText("[data-final-heading]", pageContent.finalCta.heading);
+  setText("[data-final-copy]", pageContent.finalCta.body);
   const finalImage = $("[data-final-image]");
-  finalImage.src = config.finalCta.image;
-  finalImage.alt = config.finalCta.imageAlt;
+  finalImage.src = pageContent.finalCta.image;
+  finalImage.alt = pageContent.finalCta.imageAlt;
   const finalCta = $("[data-final-cta]");
-  finalCta.href = config.finalCta.ctaHref;
-  $("span", finalCta).textContent = config.finalCta.ctaLabel;
+  finalCta.href = pageContent.finalCta.ctaHref;
+  $("span", finalCta).textContent = pageContent.finalCta.ctaLabel;
 
   setText("[data-footer-summary]", config.footer.summary);
   setText("[data-footer-copyright]", config.footer.copyright);
   setText("[data-address-line-one]", config.address.line1);
   setText("[data-address-line-two]", config.address.line2);
+  setText('.siteFooter .footerNav[aria-label="Services"] > span', config.footer.labels.services);
+  setText('.siteFooter .footerNav[aria-label="Company"] > span', config.footer.labels.company);
+  setText(".siteFooter .footerAddress > span", config.footer.labels.contact);
   appendLinks($("[data-footer-services]"), config.footer.serviceLinks);
   appendLinks($("[data-footer-company]"), config.footer.companyLinks);
   appendLinks($("[data-footer-legal]"), config.footer.legalLinks);

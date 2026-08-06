@@ -2,12 +2,14 @@
   "use strict";
 
   const config = window.SITE_CONFIG;
-  const pageKey = document.body.dataset.legalPage;
-  const page = config?.legal?.pages?.[pageKey];
+  if (!config) throw new Error("SITE_CONFIG is not available.");
 
-  if (!config || !page) {
-    throw new Error("Legal page configuration is unavailable.");
+  const pageKey = document.body.dataset.legalPage;
+  const pageContentElement = document.querySelector("#legal-page-content");
+  if (!config.pageTitles[pageKey] || !pageContentElement) {
+    throw new Error("Legal page content is unavailable.");
   }
+  const page = JSON.parse(pageContentElement.textContent);
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -54,9 +56,11 @@
     return `section-${slug || index + 1}`;
   }
 
-  document.title = `${resolveTokens(page.title)} | ${config.brand.primary}`;
+  document.title = config.pageTitles[pageKey];
   const description = $('meta[name="description"]');
   if (description) description.content = resolveTokens(page.summary);
+  const favicon = $('link[rel="icon"]');
+  if (favicon) favicon.href = config.brand.mark.src;
 
   setText("[data-brand-name]", config.brand.primary);
   setText("[data-brand-descriptor]", config.brand.descriptor);
@@ -80,7 +84,7 @@
       anchor.innerHTML = `<strong>${link.label}</strong><i aria-hidden="true">\u2192</i>`;
       linkList.append(anchor);
 
-      if (link.label === "Services") {
+      if (link.href === "#services") {
         anchor.classList.add("headerMenuServicesLink");
         const serviceMenu = document.createElement("details");
         serviceMenu.className = "headerMenuServices";
@@ -106,7 +110,7 @@
 
     const visual = document.createElement("figure");
     visual.className = "headerMenuVisual";
-    visual.innerHTML = `<img src="${config.about.primaryImage}" alt="${config.about.primaryImageAlt}" width="1536" height="1024">`;
+    visual.innerHTML = `<img src="assets/images/about-exterior.webp" alt="Refined contemporary residential property with warm stone facade and maintained landscaping" width="1536" height="1024">`;
     nav.append(visual);
 
     const meta = document.createElement("div");
@@ -228,7 +232,7 @@
   setText("[data-legal-eyebrow]", page.eyebrow);
   setText("[data-legal-title]", page.title);
   setText("[data-legal-summary]", page.summary);
-  setText("[data-legal-updated]", config.legal.lastUpdated);
+  setText("[data-legal-updated]", page.lastUpdated);
 
   const updatedTime = $("[data-legal-updated]");
   if (updatedTime) updatedTime.dateTime = "2026-08-06";
@@ -309,6 +313,9 @@
   setText("[data-footer-copyright]", config.footer.copyright);
   setText("[data-address-line-one]", config.address.line1);
   setText("[data-address-line-two]", config.address.line2);
+  setText('.siteFooter .footerNav[aria-label="Services"] > span', config.footer.labels.services);
+  setText('.siteFooter .footerNav[aria-label="Company"] > span', config.footer.labels.company);
+  setText(".siteFooter .footerAddress > span", config.footer.labels.contact);
   appendLinks($("[data-footer-services]"), config.footer.serviceLinks);
   appendLinks($("[data-footer-company]"), config.footer.companyLinks);
   appendLinks($("[data-footer-legal]"), config.footer.legalLinks, currentLegalHref);

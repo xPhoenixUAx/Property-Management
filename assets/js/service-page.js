@@ -2,13 +2,41 @@
   "use strict";
 
   const config = window.SITE_CONFIG;
+  if (!config) throw new Error("SITE_CONFIG is not available.");
+
   const serviceId = document.body.dataset.serviceId;
-  const service = config?.services.find((item) => item.id === serviceId);
-  if (!config || !service) throw new Error("Service page configuration is unavailable.");
+  const serviceDirectoryItem = config.services.find((item) => item.id === serviceId);
+  const pageContentElement = document.querySelector("#service-page-content");
+  if (!serviceDirectoryItem || !pageContentElement) {
+    throw new Error("Service page content is unavailable.");
+  }
+  const service = JSON.parse(pageContentElement.textContent);
+  if (service.id !== serviceId) throw new Error("Service page content does not match this page.");
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const setText = (selector, value) => $$(selector).forEach((node) => { node.textContent = value; });
+
+  function pageHref(link) {
+    return link.href.startsWith("#") ? `index.html${link.href}` : link.href;
+  }
+
+  function replaceLinkList(container, links) {
+    if (!container) return;
+    $$(':scope > a', container).forEach((anchor) => anchor.remove());
+    links.forEach((link) => {
+      const anchor = document.createElement("a");
+      anchor.href = pageHref(link);
+      anchor.textContent = link.label;
+      container.append(anchor);
+    });
+  }
+
+  document.title = serviceDirectoryItem.pageTitle;
+  const description = $('meta[name="description"]');
+  if (description) description.content = service.overview;
+  const favicon = $('link[rel="icon"]');
+  if (favicon) favicon.href = config.brand.mark.src;
 
   setText("[data-brand-name]", config.brand.primary);
   setText("[data-brand-descriptor]", config.brand.descriptor);
@@ -16,6 +44,7 @@
     mark.src = config.brand.mark.src;
     mark.alt = config.brand.mark.alt;
   });
+  replaceLinkList($(".desktopNav"), config.navigation);
   setText("[data-service-title]", service.title);
   setText("[data-service-overview]", service.overview);
   setText("[data-service-process-intro]", service.processIntro);
@@ -26,6 +55,11 @@
   setText("[data-footer-copyright]", config.footer.copyright);
   setText("[data-address-line-one]", config.address.line1);
   setText("[data-address-line-two]", config.address.line2);
+  setText('.siteFooter .footerNav[aria-label="Services"] > span', config.footer.labels.services);
+  setText('.siteFooter .footerNav[aria-label="Company"] > span', config.footer.labels.company);
+  setText(".siteFooter .footerAddress > span", config.footer.labels.contact);
+  replaceLinkList($('.siteFooter .footerNav[aria-label="Services"]'), config.footer.serviceLinks);
+  replaceLinkList($('.siteFooter .footerNav[aria-label="Company"]'), config.footer.companyLinks);
 
   const footerBottom = $(".footerBottom");
   if (footerBottom && config.footer.legalLinks?.length) {
@@ -71,7 +105,7 @@
       anchor.innerHTML = `<strong>${link.label}</strong><i aria-hidden="true">→</i>`;
       linkList.append(anchor);
 
-      if (link.label === "Services") {
+      if (link.href === "index.html#services") {
         anchor.classList.add("headerMenuServicesLink");
         const serviceMenu = document.createElement("details");
         serviceMenu.className = "headerMenuServices";
@@ -158,7 +192,11 @@
       else openMenu();
     });
 
-    nav.addEventListener("click", () => closeMenu({ restoreFocus: false }));
+    nav.addEventListener("click", (event) => {
+      const link = event.target.closest("a[href]");
+      if (!link) return;
+      closeMenu({ restoreFocus: false });
+    });
 
     document.addEventListener("keydown", (event) => {
       if (!details.open) return;

@@ -4,6 +4,10 @@
   const config = window.SITE_CONFIG;
   if (!config) throw new Error("SITE_CONFIG is not available.");
 
+  const pageContentElement = document.querySelector("#contact-page-content");
+  if (!pageContentElement) throw new Error("Contact page content is not available.");
+  const pageContent = JSON.parse(pageContentElement.textContent);
+
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
@@ -16,7 +20,7 @@
   function pageHref(link, context = "navigation") {
     if (!link.href.startsWith("#")) return link.href;
     if (link.href === "#contact") {
-      return context === "company" && link.label === "Advertise & Collaborate"
+      return context === "company" && link.id === "collaborate"
         ? "#collaborate"
         : "#inquiry";
     }
@@ -33,9 +37,11 @@
     });
   }
 
-  document.title = `Contact | ${config.brand.primary} Property Management`;
+  document.title = config.pageTitles.contact;
   const description = $('meta[name="description"]');
-  if (description) description.content = config.contactPage.metaDescription;
+  if (description) description.content = pageContent.metaDescription;
+  const favicon = $('link[rel="icon"]');
+  if (favicon) favicon.href = config.brand.mark.src;
 
   setText("[data-brand-name]", config.brand.primary);
   setText("[data-brand-descriptor]", config.brand.descriptor);
@@ -60,7 +66,7 @@
       if (link.href === "contact.html") anchor.setAttribute("aria-current", "page");
       linkList.append(anchor);
 
-      if (link.label === "Services") {
+      if (link.href === "#services") {
         anchor.classList.add("headerMenuServicesLink");
         const serviceMenu = document.createElement("details");
         serviceMenu.className = "headerMenuServices";
@@ -86,7 +92,7 @@
 
     const visual = document.createElement("figure");
     visual.className = "headerMenuVisual";
-    visual.innerHTML = `<img src="${config.contactPage.image}" alt="${config.contactPage.imageAlt}" width="1024" height="1536">`;
+    visual.innerHTML = `<img src="${pageContent.image}" alt="${pageContent.imageAlt}" width="1024" height="1536">`;
     nav.append(visual);
 
     const meta = document.createElement("div");
@@ -203,16 +209,16 @@
 
   buildHeaderMenu();
 
-  setText("[data-contact-eyebrow]", config.contactPage.eyebrow);
-  setText("[data-contact-heading]", config.contactPage.heading);
-  setText("[data-contact-body]", config.contactPage.body);
-  setText("[data-contact-email-label]", config.contactPage.emailLabel);
-  setText("[data-contact-address-label]", config.contactPage.addressLabel);
-  setText("[data-contact-response-label]", config.contactPage.responseLabel);
-  setText("[data-contact-response-value]", config.contactPage.responseValue);
-  setText("[data-contact-form-eyebrow]", config.contactPage.formEyebrow);
-  setText("[data-contact-form-heading]", config.contactPage.formHeading);
-  setText("[data-contact-form-body]", config.contactPage.formBody);
+  setText("[data-contact-eyebrow]", pageContent.eyebrow);
+  setText("[data-contact-heading]", pageContent.heading);
+  setText("[data-contact-body]", pageContent.body);
+  setText("[data-contact-email-label]", pageContent.emailLabel);
+  setText("[data-contact-address-label]", pageContent.addressLabel);
+  setText("[data-contact-response-label]", pageContent.responseLabel);
+  setText("[data-contact-response-value]", pageContent.responseValue);
+  setText("[data-contact-form-eyebrow]", pageContent.formEyebrow);
+  setText("[data-contact-form-heading]", pageContent.formHeading);
+  setText("[data-contact-form-body]", pageContent.formBody);
   setText("[data-collaboration-eyebrow]", config.advertiseAndCollaborate.eyebrow);
   setText("[data-collaboration-title]", config.advertiseAndCollaborate.title);
   setText("[data-collaboration-copy]", config.advertiseAndCollaborate.body);
@@ -220,8 +226,8 @@
   setText("[data-address-line-two]", config.address.line2);
 
   const contactImage = $("[data-contact-image]");
-  contactImage.src = config.contactPage.image;
-  contactImage.alt = config.contactPage.imageAlt;
+  contactImage.src = pageContent.image;
+  contactImage.alt = pageContent.imageAlt;
 
   $$('[data-email-link]').forEach((link) => {
     link.href = `mailto:${config.corporateEmail}`;
@@ -243,6 +249,29 @@
     option.textContent = label;
     propertySelect.append(option);
   });
+
+  const formLabels = config.forms.labels;
+  [
+    ["name", formLabels.name],
+    ["email", formLabels.email],
+    ["inquiry_type", formLabels.inquiryType],
+    ["property_type", formLabels.propertyType],
+    ["property_address", formLabels.propertyAddress],
+    ["number_of_units", formLabels.units],
+    ["message", formLabels.message],
+  ].forEach(([name, label]) => {
+    const control = $(`[name="${name}"]`);
+    const fieldLabel = control?.closest(".formField")?.querySelector("label");
+    if (fieldLabel) fieldLabel.textContent = label;
+  });
+  if (inquirySelect.options[0]) inquirySelect.options[0].textContent = formLabels.inquiryPlaceholder;
+  if (propertySelect.options[0]) propertySelect.options[0].textContent = formLabels.propertyPlaceholder;
+  const consentLabel = $('[name="consent"]')?.closest(".formConsent")?.querySelector("span");
+  if (consentLabel) consentLabel.textContent = formLabels.consent;
+  const responseNote = $(".formSubmitRow > p");
+  if (responseNote) responseNote.textContent = formLabels.responseNote;
+  const resetButton = $("[data-form-reset]");
+  if (resetButton) resetButton.textContent = formLabels.reset;
 
   const customSelectControllers = [];
 
@@ -403,6 +432,7 @@
   const submitLabel = $("[data-submit-label]");
   const errorMessage = $("[data-form-error]");
   const successPanel = $("[data-form-success]");
+  submitLabel.textContent = config.forms.submitLabel;
   $("p", successPanel).textContent = config.forms.successMessage;
   form.action = config.forms.endpoint;
 
@@ -454,6 +484,9 @@
 
   setText("[data-footer-summary]", config.footer.summary);
   setText("[data-footer-copyright]", config.footer.copyright);
+  setText('.siteFooter .footerNav[aria-label="Services"] > span', config.footer.labels.services);
+  setText('.siteFooter .footerNav[aria-label="Company"] > span', config.footer.labels.company);
+  setText(".siteFooter .footerAddress > span", config.footer.labels.contact);
   appendLinks($("[data-footer-services]"), config.footer.serviceLinks, "services");
   appendLinks($("[data-footer-company]"), config.footer.companyLinks, "company");
   appendLinks($("[data-footer-legal]"), config.footer.legalLinks, "legal");

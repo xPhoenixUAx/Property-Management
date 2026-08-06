@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-$config = require __DIR__ . '/config/mail.php';
-
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 
@@ -40,6 +38,51 @@ function respond(bool $success, string $message, int $status, bool $expectsJson)
     echo '<a href="contact.html" style="color:#181917">Return to the contact page</a>';
     echo '</main></body></html>';
     exit;
+}
+
+/**
+ * Read one quoted scalar from the browser config without executing JavaScript.
+ * Mail delivery has no second config: these values remain authoritative in
+ * config/site-config.js.
+ */
+function siteConfigString(string $source, string $key): ?string
+{
+    $pattern = '/(?<![A-Za-z0-9_$])"?' . preg_quote($key, '/') . '"?\s*:\s*("(?:\\\\.|[^"\\\\])*")/u';
+    if (preg_match($pattern, $source, $matches) !== 1) {
+        return null;
+    }
+
+    $decoded = json_decode($matches[1], true);
+    return is_string($decoded) ? $decoded : null;
+}
+
+$siteConfigPath = __DIR__ . '/config/site-config.js';
+$siteConfigSource = file_get_contents($siteConfigPath);
+if ($siteConfigSource === false) {
+    respond(false, 'The website configuration is unavailable.', 500, $expectsJson);
+}
+
+$config = [
+    'site_name' => siteConfigString($siteConfigSource, 'siteName'),
+    'recipient_email' => siteConfigString($siteConfigSource, 'corporateEmail'),
+    'from_email' => siteConfigString($siteConfigSource, 'senderEmail'),
+    'from_name' => siteConfigString($siteConfigSource, 'senderName'),
+    'subject' => siteConfigString($siteConfigSource, 'emailSubject'),
+    'success_message' => siteConfigString($siteConfigSource, 'successMessage'),
+    'error_message' => siteConfigString($siteConfigSource, 'errorMessage'),
+];
+
+$missingConfig = array_filter(
+    $config,
+    static fn(mixed $value): bool => !is_string($value) || trim($value) === ''
+);
+
+if (
+    $missingConfig !== []
+    || filter_var($config['recipient_email'], FILTER_VALIDATE_EMAIL) === false
+    || filter_var($config['from_email'], FILTER_VALIDATE_EMAIL) === false
+) {
+    respond(false, 'The website email configuration is invalid.', 500, $expectsJson);
 }
 
 function field(string $name): string
@@ -107,7 +150,7 @@ if ($units !== '' && (!ctype_digit($units) || (int) $units < 1 || (int) $units >
 }
 
 $lines = [
-    'New website request',
+    'New website request — ' . $config['site_name'],
     '===================',
     '',
     'Name: ' . $name,
@@ -136,9 +179,12 @@ $headers = [
 $transport = strtolower((string) (getenv('CONTACT_MAIL_TRANSPORT') ?: 'mail'));
 if ($transport === 'log') {
     $logEntry = sprintf(
-        "[%s] To: %s%sSubject: %s%s%s%s%s",
+        "[%s] To: %s%sFrom: %s <%s>%sSubject: %s%s%s%s%s",
         gmdate('c'),
         $config['recipient_email'],
+        PHP_EOL,
+        $config['from_name'],
+        $config['from_email'],
         PHP_EOL,
         $config['subject'],
         PHP_EOL,
@@ -161,7 +207,7 @@ if ($transport === 'log') {
 }
 
 if (!$sent) {
-    error_log('Alder & Stone contact form: mail transport failed.');
+    error_log($config['site_name'] . ' contact form: mail transport failed.');
     respond(false, $config['error_message'], 500, $expectsJson);
 }
 

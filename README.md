@@ -17,10 +17,11 @@ The `log` transport writes local test submissions to the system temporary direct
 
 ## Configuration
 
-- Edit `config/site-config.js` for the company name, public email, address, navigation, page copy, links, prices, form labels and repeated content.
-- Edit `config/mail.php` for the recipient address, sender address, email subject and server-side form messages.
+- `config/site-config.js` is the only project configuration file. Edit it only for page titles, company and brand names, logo path, corporate recipient email, sender email/name, email subject, address, navigation, form settings, footer, cookie settings and the required `Advertise & Collaborate` block.
+- Unique Hero, About, Trust, Pricing, FAQ, Testimonial, Contact, Service and Legal page content stays inside the corresponding HTML file in its page-local `application/json` block; it is intentionally not part of the global config.
+- `send-mail.php` is only the form handler. It reads its authoritative mail settings directly from `config/site-config.js`, validates form submissions and delivers them to `corporateEmail`.
 
-Keep the public corporate email in both files identical. Replace the placeholder addresses before launch.
+Replace the placeholder addresses before launch. The configured `senderEmail` should belong to the production website domain.
 
 ## Production requirements
 

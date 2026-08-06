@@ -119,8 +119,6 @@ Property Management/
 │   └── js/
 │       └── main.js
 └── config/
-    ├── .htaccess
-    ├── mail.php
     └── site-config.js
 ```
 
@@ -138,54 +136,28 @@ Property Management/
 
 ### `config/site-config.js`
 
-Головний публічний контентний config. Тут редагуються:
+Єдиний глобальний config. Тут редагуються лише ключові та повторювані дані:
 
 - назва сайту й компанії;
 - бренд;
+- page titles і logo path;
 - corporate email;
+- sender email/name, email subject і form messages;
 - адреса;
 - navigation;
-- hero;
-- services;
-- trust section;
-- statistics;
-- pricing;
-- testimonials;
+- service directory: id, title, href і page title;
 - form labels і option lists;
 - `Advertise & Collaborate`;
-- final CTA;
+- cookie settings;
 - footer.
 
 Config оголошує `window.SITE_CONFIG`. Не перетворювати його на ES module, якщо не буде відповідно змінено порядок підключення скриптів.
 
-### `config/mail.php`
-
-Серверний email-config:
-
-- `recipient_email`;
-- `from_email`;
-- `from_name`;
-- `subject`;
-- success/error messages.
-
-Перед production launch потрібно замінити placeholder-адреси:
-
-```text
-hello@alderstonepm.com
-website@alderstonepm.com
-```
-
-Публічний email у `config/site-config.js` і recipient email у `config/mail.php` мають залишатися узгодженими.
-
-### `config/.htaccess`
-
-Забороняє прямий доступ до `mail.php`, але залишає доступним `site-config.js`, який завантажується браузером.
-
-Для Nginx потрібно окремо заборонити HTTP-доступ до `/config/mail.php` у server configuration.
+Унікальний контент Hero, About, Trust, Statistics, Pricing, Testimonials, FAQ, Contact, service та legal сторінок зберігається безпосередньо у відповідному HTML-файлі всередині page-local `<script type="application/json">`. Він навмисно не дублюється у глобальному config.
 
 ### `send-mail.php`
 
-Власний PHP handler без стороннього form service.
+Єдиний PHP-файл проєкту: власний form handler без стороннього form service. Recipient, sender, subject і success/error messages він читає безпосередньо з `config/site-config.js`; окремого PHP-config немає.
 
 Реалізовано:
 
@@ -314,14 +286,13 @@ http://127.0.0.1:8080/index.html
 Перед запуском:
 
 1. Замінити company name, address і placeholder email.
-2. Встановити реальні `recipient_email` і `from_email` у `config/mail.php`.
-3. Переконатися, що `from_email` належить домену сайту.
+2. Встановити реальні `corporateEmail` і `forms.senderEmail` у `config/site-config.js`.
+3. Переконатися, що `forms.senderEmail` належить домену сайту.
 4. Налаштувати SPF, DKIM і DMARC для домену.
 5. Перевірити, що PHP `mail()` дозволений hosting provider.
 6. Якщо provider вимагає SMTP/API, адаптувати тільки transport частину `send-mail.php`, не змінюючи frontend contract.
 7. Не задавати `CONTACT_MAIL_TRANSPORT=log` у production.
-8. Перевірити пряме блокування `/config/mail.php`.
-9. Оновити absolute Open Graph URL після появи production domain.
+8. Оновити absolute Open Graph URL після появи production domain.
 
 Стара Sites-публікація, створена до переходу на PHP, неактуальна і не повинна використовуватися як production deliverable. `.openai/hosting.json` видалено.
 
@@ -415,7 +386,6 @@ hello@alderstonepm.com
 git status
 git log --oneline -6
 php -l send-mail.php
-php -l config/mail.php
 node --check assets/js/main.js
 node --check config/site-config.js
 ```
@@ -435,4 +405,3 @@ c036eb0 Replace framework app with HTML CSS JS and PHP
 ```
 
 Перед передаванням на інший ПК рекомендовано зробити окремий commit для `PROJECT_HANDOFF.md`.
-
